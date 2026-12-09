@@ -1,0 +1,104 @@
+/* ============================================================
+   _msg-actions.css — .msg-actions, .msg-act, .msgs-more
+   Вынесено из 4-messages.css. Стили не менялись.
+   ============================================================ */
+
+/* ============================================================
+   MESSAGE ACTIONS (кнопки под сообщением) — единственное объявление
+   ============================================================ */
+.msg-actions{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  padding-bottom: var(--sp-1);
+  opacity: 0;
+  transition: opacity var(--t-base);
+}
+.msg:hover .msg-actions,
+.msg:focus-within .msg-actions{
+  opacity: 1;
+}
+
+.msg-act{
+  cursor: pointer;
+  transition: background-color var(--t-base);
+  background-color: transparent;
+  border: none;
+  border-radius: 50%;
+  outline: none;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  font-size: 16px;
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  color: var(--text-mute);
+}
+.msg-act:active{ background-color: var(--bg-elev-2); }
+@media (hover: hover){
+  .msg-act:hover{
+    background-color: var(--bg-elev-2);
+    color: var(--text);
+  }
+}
+.msg-act:focus-visible{
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.msg-act svg{ width: 16px; height: 16px; }
+.msg-act.copied{ color: var(--success); }
+
+@media (hover: none){
+  .msg-actions{ opacity: .75; }
+}
+
+/* ============================================================
+   «Показать ещё» (пагинация старых сообщений)
+   ============================================================ */
+.msgs-more{
+  max-width: var(--max-msg);
+  margin: var(--sp-2) auto var(--sp-4);
+  padding: var(--sp-2) var(--sp-4);
+  text-align: center;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-btn);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.msgs-more:hover{
+  background: var(--bg-elev-2);
+  border-color: var(--accent);
+}
+.msg-continue-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-mute, #888);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  vertical-align: middle;
+}
+.msg-continue-btn:hover {
+  background: var(--bg-hover, rgba(255,255,255,.06));
+  color: var(--text, #eee);
+  border-color: var(--border, #444);
+}
+.msg-continue-btn:active {
+  transform: scale(0.98);
+}
+/* Делаем иконку внутри кнопки чуть меньше, чтобы вписалась в строку */
+.msg-continue-btn .icon {
+  width: 14px;
+  height: 14px;
+}

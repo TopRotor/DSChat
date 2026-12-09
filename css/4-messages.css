@@ -1,0 +1,11 @@
+/* ============================================================
+   4-messages.css — сообщения, markdown, code-block, вложения
+   ------------------------------------------------------------
+   Реальные стили в ./4-messages/*.css
+   Порядок @import = порядок каскада. Не менять без причины.
+   ============================================================ */
+
+@import url("./4-messages/_msg-base.css");
+@import url("./4-messages/_msg-actions.css");
+@import url("./4-messages/_markdown.css");
+@import url("./4-messages/_attachments.css");

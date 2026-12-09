@@ -1,0 +1,108 @@
+/* ============================================================
+   _menu.css — .ctx-menu, .chat-ctx-menu, .sb-footer .ctx-menu
+   Вынесено из 5-components.css. Стили не менялись.
+   ============================================================ */
+
+/* ============================================================
+   DROPDOWN MENU (общий — для меню чата и меню сайдбара)
+   ============================================================ */
+.ctx-menu,
+.chat-ctx-menu{
+  position: absolute;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: var(--sp-1);
+  min-width: 180px;
+  z-index: var(--z-menu);
+  display: none;
+}
+.ctx-menu.show,
+.ctx-menu.visible,
+.chat-ctx-menu.show{ display: block; }
+
+.ctx-menu button,
+.chat-ctx-menu button{
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-2) 10px;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background var(--t-fast);
+}
+.ctx-menu button:hover,
+.chat-ctx-menu button:hover{ background: var(--bg-elev-2); }
+.ctx-menu button.danger,
+.chat-ctx-menu button.danger{ color: var(--danger); }
+.ctx-menu button.danger:hover,
+.chat-ctx-menu button.danger:hover{ background: var(--danger-10); }
+.ctx-menu button svg,
+.chat-ctx-menu button svg{ width: 14px; height: 14px; flex-shrink: 0; }
+
+.ctx-menu .sep,
+.ctx-menu .sb-menu-divider,
+.chat-ctx-menu .sep{
+  height: 1px;
+  background: var(--border-strong);
+  margin: var(--sp-1) 0;
+}
+
+/* ============================================================
+   МЕНЮ «⋯» (sb-footer) — специфичное для футера сайдбара
+   ВАЖНО: .sb-footer и .more-btn определены в 3-layout.css,
+   здесь — только выпадающее меню, чтобы не конфликтовать.
+   ============================================================ */
+.sb-footer .ctx-menu{
+  position: absolute;
+  bottom: 100%;
+  left: 8px;
+  right: 8px;
+  margin-bottom: 6px;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-btn);
+  box-shadow: var(--shadow);
+  padding: 4px;
+  display: none;
+  z-index: 100;
+  min-width: 0; /* перебиваем min-width: 180px из общего .ctx-menu */
+}
+.sb-footer .ctx-menu.show,
+.sb-footer .ctx-menu.visible { display: block !important; }
+
+.sb-footer .ctx-menu button{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  border-radius: var(--r-btn);
+  cursor: pointer;
+}
+/* ИСПРАВЛЕНО: --bg-elev-3 не существует → --bg-elev */
+.sb-footer .ctx-menu button:hover{ background: var(--bg-elev); }
+.sb-footer .ctx-menu button svg{ width: 14px; height: 14px; flex-shrink: 0; }
+.sb-footer .ctx-menu .sep{
+  height: 1px;
+  background: var(--border);
+  margin: 4px 6px;
+}
+
+/* active-состояние кнопки «⋯» */
+.sb-footer .more-btn.active{
+  color: var(--accent);
+  background: var(--bg-elev-2);
+}

@@ -1,0 +1,104 @@
+/* ============================================================
+   _header-chips.css — #modelSelect, .ctx-btn, .ctx-badge
+   Header — доработка чипов модели и контекста
+   (дополнение к 3-layout.css, не переопределение)
+   Вынесено из 5-components.css. Стили не менялись.
+   ============================================================ */
+
+/* --- Чип модели: своя стрелка + hover-фон --- */
+#modelSelect{
+  /* убираем нативную стрелку, рисуем свою */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding-right: 26px;                /* место под стрелку */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a8a8a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 12px;
+  text-overflow: ellipsis;
+}
+#modelSelect:hover{
+  background-color: var(--bg-elev);
+}
+#modelSelect:focus-visible{
+  outline: 2px solid var(--accent-30);
+  outline-offset: 1px;
+}
+#modelSelect option{
+  background: var(--bg-elev);
+  color: var(--text);
+}
+
+/* --- Чип контекста: рамка + фон как у чипа модели --- */
+.ctx-btn{
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-dim);
+  height: 32px;
+  padding: 0 8px 0 10px;
+  gap: 6px;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+.ctx-btn:hover{
+  background: var(--bg-elev-2);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.ctx-btn .icon{
+  width: 14px;
+  height: 14px;
+}
+
+/* --- Бейдж: аккуратнее в светлой теме, читаемее в тёмной --- */
+.ctx-badge{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-20);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+/* Когда контекст = ∞ (не ограничен) — приглушённый вид */
+.ctx-badge.is-unlimited{
+  background: var(--bg-elev-2);
+  color: var(--text-mute);
+}
+/* Когда контекст ограничен — акцентный вид */
+.ctx-badge.is-limited{
+  background: var(--accent);
+  color: #fff;
+}
+
+/* --- Мобильная адаптация хедера --- */
+@media (max-width: 640px){
+  #header{
+    padding: var(--sp-2);
+    gap: var(--sp-1);
+  }
+  #modelSelect{
+    max-width: 130px;
+    font-size: 13px;
+    padding-right: 22px;
+  }
+  #balanceBox .lbl,
+  #balanceBox .sep{
+    display: none;
+  }
+  .ctx-btn .icon{
+    display: none;
+  }
+  /* Иконка контекста ВСЕГДА видна на мобилке */
+  .composer-settings .ctx-btn .icon{
+    display: inline-block;
+  }
+  .ctx-btn{
+    padding: 0 8px;
+  }
+}

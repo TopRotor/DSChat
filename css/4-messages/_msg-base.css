@@ -1,0 +1,225 @@
+/* ============================================================
+   _msg-base.css — #messages, .msg-wrap, .msg, .msg-body,
+                    .avatar, .bubble, .msg-meta
+                    + .empty-state + .typing + .error
+   Вынесено из 4-messages.css. Стили не менялись.
+   ============================================================ */
+
+/* ============================================================
+   MESSAGES CONTAINER
+   ============================================================ */
+#messages{
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-4) 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.msg-wrap{
+  max-width: var(--max-msg);
+  margin: 0 auto;
+  padding: 0 var(--sp-5);
+}
+
+/* --- Сообщение (единственное объявление .msg) --- */
+.msg{
+  position: relative;
+  margin-bottom: 28px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  /* ускоряет рендер длинных чатов */
+  contain: layout style;
+}
+
+.msg.user-msg{ justify-content: flex-end; }
+
+/* Обёртка контента сообщения */
+.msg-body{
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.msg.user-msg .msg-body{ align-items: flex-end; }
+
+/* --- Аватар --- */
+.avatar{
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+}
+.avatar.user{ background: var(--user-avatar); color: #fff; }
+.avatar.ai{
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+}
+.msg.user-msg .avatar{ display: none; }
+
+/* --- Пузырь --- */
+.bubble{
+  flex: 1;
+  min-width: 0;
+  line-height: 1.75;
+  font-size: 16px;
+  word-wrap: break-word;
+}
+.bubble .content{ min-width: 0; }
+
+.msg.user-msg .bubble{
+  background: var(--bg-user);
+  color: #fff;
+  border-radius: var(--r-bubble);
+  padding: 10px var(--sp-4);
+  flex: 0 1 auto;
+  max-width: 75%;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  font-weight: 400;
+  
+  /* --- Сворачивание длинных сообщений --- */
+  max-height: 300px;
+  overflow: hidden;
+  position: relative;
+  transition: max-height .3s ease;
+}
+
+/* Развернутое состояние */
+.msg.user-msg .bubble.expanded{
+  max-height: none;
+}
+
+/* Градиент внизу, чтобы было видно, что текст обрезан */
+.msg.user-msg .bubble::after{
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 48px;
+  background: linear-gradient(to bottom, transparent, var(--bg-user));
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity .3s;
+}
+.msg.user-msg .bubble.expanded::after{
+  opacity: 0;
+}
+
+/* Кнопка "Показать полностью" / "Свернуть" */
+.expand-btn{
+  display: block;
+  margin: 4px 0 0 0;
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-btn);
+  color: var(--text-mute);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.expand-btn:hover{
+  background: var(--bg-elev-2);
+  color: var(--text);
+}
+
+/* Вложения в user-сообщении — светлый вариант */
+.msg.user-msg .bubble .msg-files .attach-chip{
+  background: rgba(255,255,255,.2);
+  color: #fff;
+}
+.msg.user-msg .bubble .attach-chip .rm,
+.msg.user-msg .bubble .attach-chip .preview-btn{
+  color: rgba(255,255,255,.85);
+}
+.msg.user-msg .bubble .attach-chip .rm:hover{
+  color: #fff;
+  background: var(--danger);
+}
+.msg.user-msg .bubble a{
+  color: #fff;
+  text-decoration: underline;
+}
+.msg.user-msg .bubble code{
+  background: rgba(255,255,255,.2);
+  color: #fff;
+}
+
+/* --- Метаданные (токены / стоимость) --- */
+.msg-meta{
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-mute);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-state{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  color: var(--text-mute);
+  gap: 10px;
+  padding: var(--sp-5);
+  text-align: center;
+}
+.empty-state h2{
+  color: var(--text);
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+/* ============================================================
+   TYPING / ERROR
+   ============================================================ */
+.typing{
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--text-mute);
+  font-size: 13px;
+  margin-top: var(--sp-1);
+}
+.typing .dot{
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: bounce 1.2s infinite;
+}
+.typing .dot:nth-child(2){ animation-delay: .15s; }
+.typing .dot:nth-child(3){ animation-delay: .3s; }
+
+@keyframes bounce{
+  0%, 60%, 100%{ transform: translateY(0); opacity: .4; }
+  30%          { transform: translateY(-4px); opacity: 1; }
+}
+
+.error{
+  display: inline-block;
+  margin-top: var(--sp-2);
+  padding: 6px 10px;
+  background: var(--danger-10);
+  border: 1px solid var(--danger-30);
+  color: var(--danger);
+  border-radius: var(--r-btn);
+  font-size: 13px;
+}

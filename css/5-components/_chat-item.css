@@ -1,0 +1,158 @@
+/* ============================================================
+   _chat-item.css — .chat-item, .ci-*, .sel, .source-badge
+   Вынесено из 5-components.css. Стили не менялись.
+   ============================================================ */
+
+/* ============================================================
+   CHAT ITEM
+   ============================================================ */
+.chat-item{
+  padding: var(--sp-2) 10px;
+  margin: 2px var(--sp-1);
+  border-radius: var(--r-btn);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  min-width: 0;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+
+.chat-item:hover{ background: var(--bg-elev); color: var(--text); }
+.chat-item.active{
+  background: var(--bg-elev-2);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.chat-item .ci-title{
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Обрезка названия чата в одну строку — независимо от того,
+   есть ли перед ним бейдж DS (order: -1) или нет. */
+.chat-item .ci-title > span:not(.source-badge){
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-item .ci-pin,
+.chat-item .ci-copy,
+.chat-item .ci-more{
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  color: var(--text-mute);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity var(--t-fast), background var(--t-fast), color var(--t-fast);
+}
+
+/* Кнопка меню «⋯» видна всегда (как на мобиле) — по ней открываются
+   «переименовать / удалить / закрепить». Скрываем только в режиме
+   массового выбора (см. #sidebar.bulk-mode ниже). */
+.chat-item .ci-more{ opacity: .7; }
+.chat-item:hover .ci-more,
+.chat-item.active .ci-more{ opacity: 1; }
+.chat-item .ci-pin svg,
+.chat-item .ci-copy svg{ width: 14px; height: 14px; }
+
+.chat-item:hover .ci-pin,
+.chat-item:hover .ci-copy,
+.chat-item.active .ci-pin,
+.chat-item.active .ci-copy,
+.chat-item.pinned .ci-pin{ opacity: 1; }
+
+.chat-item .ci-pin:hover,
+.chat-item .ci-copy:hover,
+.chat-item .ci-more:hover{
+  background: var(--bg-elev-2);
+  color: var(--text);
+}
+.chat-item.pinned .ci-pin{ color: var(--accent); }
+
+@media (hover: none){
+  .chat-item .ci-pin,
+  .chat-item .ci-copy,
+  .chat-item .ci-more{ opacity: .7; }
+}
+
+/* Круглый чекбокс массового выбора (как в оригинале) */
+.chat-item .sel{
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: transparent;
+  box-sizing: border-box;
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.chat-item .sel.checked{
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.chat-item .sel.checked::after{
+  content: '';
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+/* В режиме выбора прячем меню-три-точки у элемента */
+#sidebar.bulk-mode .chat-item .ci-more{ display: none; }
+
+/* Бейдж источника (DS) */
+.chat-item .source-badge{
+  /* Скрываем оригинальный текст (DeepSeek) */
+  font-size: 0;
+
+  /* Делаем квадратик */
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  /* Стили (цвета оставляем ваши) */
+  background: var(--accent-15);
+  color: var(--accent);
+  border: 1px solid var(--accent-30);
+  border-radius: 4px;
+  font-weight: 700;
+
+  /* Принудительно ставим слева от названия */
+  order: -1;
+  margin-right: 6px;
+}
+
+/* Вставляем текст "DS" */
+.chat-item .source-badge::before{
+  content: "DS";
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}

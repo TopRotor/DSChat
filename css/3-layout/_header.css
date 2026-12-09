@@ -1,0 +1,144 @@
+/* ============================================================
+   _header.css — #main, #header, #toggleSidebar, .header-btn,
+                  #modelSelect, #chatTitle, #balanceBox,
+                  .ctx-btn, .ctx-badge
+   Вынесено из 3-layout.css. Стили не менялись.
+   ============================================================ */
+
+/* ============================================================
+   MAIN + HEADER
+   ============================================================ */
+#main{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+#header{
+  padding: var(--sp-2) var(--sp-3);
+  padding-top: calc(var(--sp-2) + env(safe-area-inset-top, 0px));
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  background: var(--bg);
+  flex-shrink: 0;
+  min-height: var(--h-header);
+}
+
+#toggleSidebar,
+.header-btn{
+  background: none;
+  border: 0;
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: var(--r-btn);
+  line-height: 1;
+  transition: background var(--t-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#toggleSidebar:hover,
+.header-btn:hover{ background: var(--bg-elev); }
+#toggleSidebar{ font-size: 20px; }
+
+#modelSelect{
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  padding: 6px 10px;
+  border-radius: var(--r-btn);
+  font-size: 14px;
+  cursor: pointer;
+  max-width: 220px;
+  flex-shrink: 0;
+  transition: background var(--t-fast);
+}
+#modelSelect:hover{ background: var(--bg-elev); }
+
+#chatTitle{
+ 
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Баланс --- */
+#balanceBox{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--r-btn);
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: background var(--t-fast);
+}
+#balanceBox:hover{ background: var(--bg-elev-2); }
+#balanceBox .lbl{ color: var(--text-mute); }
+#balanceBox .val{
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#balanceBox .sep{ color: var(--text-faint); }
+#balanceBox.loading .val{ opacity: .4; }
+
+/* --- Кнопка контекста --- */
+.ctx-btn{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 8px !important;
+}
+.ctx-badge{
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-15);
+  padding: 1px 5px;
+  border-radius: 8px;
+  min-width: 16px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* --- Группы header (левая / центральная / правая) --- */
+.header-left{
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1, 4px);
+  flex-shrink: 0;
+}
+
+.header-center{
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;          /* чтобы #chatTitle мог обрезаться */
+}
+
+.header-right{
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+  margin-left: auto;     /* 🔑 прижимает к правому краю */
+}

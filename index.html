@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="color-scheme" content="dark light">
+
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-title" content="DSChat">
+
+<title>DSChat</title>
+
+<link rel="icon" type="image/png" href="icons/icon-28.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<link id="hljs-dark" rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link id="hljs-light" rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css"
+      disabled>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it/13.0.2/markdown-it.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<link rel="stylesheet" href="./css/1-variables.css">
+<link rel="stylesheet" href="./css/2-base.css">
+<link rel="stylesheet" href="./css/3-layout.css">
+<link rel="stylesheet" href="./css/4-messages.css">
+<link rel="stylesheet" href="./css/5-components.css">
+<link rel="stylesheet" href="./css/6-responsive.css">
+
+</head>
+<body>
+
+<!-- ============================================================
+     SVG-спрайт иконок
+     ============================================================ -->
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M5 3h14l-2 10H7L5 3z"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-check-square" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+</svg>
+
+<!-- ============================================================
+     SIDEBAR
+     ============================================================ -->
+<aside id="sidebar" class="hidden" aria-label="Список чатов">
+  <div class="brand">
+    <img class="brand-logo" src="icons/icon-28.png" alt="DSChat" width="28" height="28" draggable="false" decoding="async">
+    <span class="brand-name">DSChat</span>
+  </div>
+
+  <div class="top">
+    <button class="sb-btn" id="newChat" type="button">
+      <span>Новый чат</span>
+    </button>
+  </div>
+
+  <div class="bulk-bar" id="bulkBar" role="toolbar" aria-label="Массовые действия">
+    <span class="count" id="bulkCount">0</span>
+    <button type="button" class="cancel" id="bulkCancel" title="Отменить выбор" aria-label="Отменить выбор">
+      <svg class="icon icon-sm"><use href="#i-x"/></svg>
+    </button>
+    <button type="button" id="bulkExport" title="Экспорт выбранных" aria-label="Экспорт выбранных">
+      <svg class="icon icon-sm"><use href="#i-download"/></svg>
+    </button>
+    <button type="button" class="danger" id="bulkDelete" title="Удалить выбранные">
+      <svg class="icon icon-sm"><use href="#i-trash"/></svg>
+      <span>Удалить</span>
+    </button>
+  </div>
+
+  <nav id="chatList" aria-label="Чаты"></nav>
+
+  <div class="sb-footer">
+    <button class="more-btn" id="moreBtn" title="Меню" type="button" aria-label="Меню">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="1"/>
+        <circle cx="12" cy="5" r="1"/>
+        <circle cx="12" cy="19" r="1"/>
+      </svg>
+    </button>
+    <div id="storageStatus" class="folder-status">
+      <span class="dot"></span>
+      <span class="name">💾 Хранилище</span>
+    </div>
+
+    <div class="ctx-menu" id="sbMenu" role="menu">
+      <button id="selectModeBtn" type="button" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Выбрать чаты</span>
+      </button>
+      <div class="sep"></div>
+      <button id="storageBtn" type="button" role="menuitem" title="Информация о хранилище">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></svg>
+        <span>Хранилище</span>
+      </button>
+      <button id="exportBtn" type="button" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        <span>Экспорт</span>
+      </button>
+      <button id="importBtn" type="button" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <span>Импорт (наш)</span>
+      </button>
+      <button id="importDeepSeekBtn" type="button" role="menuitem" title="Импорт ZIP из chat.deepseek.com">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <span>Импорт DeepSeek</span>
+      </button>
+      <input type="file" id="importFile" accept=".json" hidden>
+      <input type="file" id="importDeepSeekFile" accept=".zip,.json" hidden>
+    </div>
+  </div>
+</aside>
+
+<!-- ============================================================
+     MAIN
+     ============================================================ -->
+<main id="main">
+
+  <!-- ---------- HEADER ---------- -->
+  <header id="header">
+    <div class="header-left">
+      <button id="toggleSidebar" type="button" aria-label="Меню">
+        <svg class="icon icon-lg"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+
+    <div class="header-center">
+      <div id="chatTitle">Новый чат</div>
+    </div>
+
+    <div class="header-right">
+      <div id="balanceBox" title="Баланс и потрачено за сессию">
+        <svg class="icon icon-sm"><use href="#i-wallet"/></svg>
+        <span class="lbl">Баланс ($/¥):</span>
+        <span class="val" id="balanceVal">—</span>
+        <span class="sep">·</span>
+        <span class="val" id="spentVal">0.00</span>
+      </div>
+
+      <button id="themeBtn" class="header-btn" type="button" aria-label="Тема"></button>
+    </div>
+  </header>
+
+    <!-- ---------- MESSAGES ---------- -->
+  <section id="messages" aria-live="polite">
+    <div class="empty-state">
+      <h2>Чем помочь?</h2>
+      <div>Выбери модель и напиши сообщение</div>
+      <div class="empty-hint">Если моделей нет — открой настройки в поле ввода и вставь API-ключ</div>
+    </div>
+  </section>
+
+  <!-- ---------- COMPOSER ---------- -->
+  <div id="composer">
+    
+    <!-- Кнопка прокрутки вниз, привязана к верхнему краю композера -->
+    <button id="scrollDownBtn" type="button" title="Вниз" aria-label="Вниз">
+      <svg class="icon"><use href="#i-arrow-down"/></svg>
+    </button>
+
+    <div class="composer-container">
+      
+      <!-- ВЕРХ: Поле ввода -->
+      <textarea id="inp" rows="1" placeholder="Сообщение..." aria-label="Сообщение"></textarea>
+
+      <!-- НИЗ: Панель инструментов -->
+      <div class="composer-toolbar">
+        
+        <!-- ЛЕВАЯ ЧАСТЬ -->
+        <!-- 1. Настройки API (шестерёнка) -->
+        <button id="settingsBtn" class="tool-btn" type="button" title="Настройки API" aria-label="Настройки API">
+          <svg class="icon"><use href="#i-settings"/></svg>
+        </button>
+
+        <!-- 2. Модель -->
+        <div class="model-wrap">
+          <select id="modelSelect" aria-label="Модель"></select>
+        </div>
+
+        <!-- 3. Контекст (слайдеры) -->
+        <button id="contextBtn" class="tool-btn ctx-btn" type="button" title="Настройки контекста" aria-label="Настройки контекста">
+          <svg class="icon"><use href="#i-sliders"/></svg>
+          <span class="ctx-badge" id="ctxBadge">∞</span>
+        </button>
+
+        <!-- Пружина, чтобы прижать правую часть -->
+        <div class="toolbar-spacer"></div>
+
+        <!-- ПРАВАЯ ЧАСТЬ -->
+        <!-- 4. Прикрепить файл (плюс) -->
+        <button id="attachBtn" class="tool-btn" type="button" title="Прикрепить файл или изображение" aria-label="Прикрепить">
+          <svg class="icon"><use href="#i-plus"/></svg>
+        </button>
+        <input type="file" id="fileInput" multiple hidden
+               accept=".txt,.md,.csv,.json,.py,.js,.ts,.html,.htm,.css,.xml,.yaml,.yml,.log,.pdf,.docx,image/png,image/jpeg,image/webp,image/gif">
+
+        <!-- 5. Стоп (скрыта по умолчанию) -->
+        <button id="stopBtn" class="tool-btn" type="button" title="Остановить" aria-label="Остановить">
+          <svg class="icon"><use href="#i-stop"/></svg>
+        </button>
+        
+        <!-- 6. Отправить -->
+        <button id="sendBtn" class="send-btn" type="button" disabled title="Отправить" aria-label="Отправить">
+          <svg class="icon"><use href="#i-arrow-up"/></svg>
+        </button>
+
+      </div>
+    </div>
+
+    <div id="attachPreview" class="attachments"></div>
+    <div class="hint">Enter — отправить · Shift+Enter — перенос · Данные в браузере</div>
+  </div>
+</main>
+<!-- ============================================================
+     МОДАЛКИ (без изменений)
+     ============================================================ -->
+<div id="contextModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="contextModalTitle">
+  <div class="modal">
+    <h3 id="contextModalTitle">Контекст запроса</h3>
+    <p>Чем меньше — тем дешевле и быстрее, но модель хуже помнит диалог.</p>
+    <label for="ctxMode">Профиль</label>
+    <select id="ctxMode">
+      <option value="min">Минимум — только последний вопрос</option>
+      <option value="normal">Средний — последние 6 сообщений</option>
+      <option value="coder">Кодер — 10 сообщений + файлы</option>
+      <option value="full">Полный — вся история</option>
+      <option value="custom">Свой…</option>
+    </select>
+    <div id="ctxCustom" class="hidden">
+      <label for="ctxDepth">Глубина (сообщений)</label>
+      <input id="ctxDepth" type="number" min="1" max="200" value="10">
+    </div>
+    <div class="form-row">
+      <input type="checkbox" id="ctxTrimFiles">
+      <label for="ctxTrimFiles">Обрезать старые файлы до 500 символов</label>
+    </div>
+    <div class="form-row">
+      <input type="checkbox" id="ctxDropImages">
+      <label for="ctxDropImages">Не отправлять старые картинки</label>
+    </div>
+    <div class="form-row">
+      <input type="checkbox" id="ctxShowUsage">
+      <label for="ctxShowUsage">Показывать токены и стоимость под ответом</label>
+    </div>
+    <div class="ctx-stats-box">
+      <div>📊 В чате: <b id="ctxStats">—</b></div>
+      <div>💡 Будет отправлено: <b id="ctxEstimate">—</b></div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" onclick="closeContext()">Отмена</button>
+      <button type="button" class="primary" onclick="saveContext()">Применить</button>
+    </div>
+  </div>
+</div>
+
+<div id="settingsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+  <div class="modal">
+    <h3 id="settingsModalTitle">Настройки</h3>
+    <p>Ключ хранится только в этом браузере (localStorage).</p>
+    <label for="cfgPreset">Пресет</label>
+    <select id="cfgPreset">
+      <option value="">— выбрать —</option>
+      <option value="deepseek">DeepSeek</option>
+      <option value="ollama">Ollama (локально)</option>
+    </select>
+    <label for="cfgUrl">Base URL</label>
+    <input id="cfgUrl" placeholder="https://api.deepseek.com/v1">
+    <label for="cfgKey">API Key</label>
+    <input id="cfgKey" type="password" placeholder="sk-...">
+    <label for="cfgModels">Модели (через запятую)</label>
+    <input id="cfgModels" placeholder="deepseek-chat, deepseek-reasoner">
+    <label for="cfgPrices">Цены (за 1M токенов) — необязательно</label>
+    <input id="cfgPrices" placeholder="deepseek-chat:0.27:1.10, deepseek-reasoner:0.55:2.19">
+    <div class="modal-actions">
+      <button type="button" onclick="closeSettings()">Отмена</button>
+      <button type="button" class="primary" onclick="saveSettings()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div id="deleteModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+  <div class="modal">
+    <h3 id="deleteModalTitle">Удалить чат?</h3>
+    <p id="deleteText">Это действие нельзя отменить.</p>
+    <div class="modal-actions">
+      <button type="button" onclick="closeDelete()">Отмена</button>
+      <button type="button" class="danger" id="confirmDelete">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div id="bulkDeleteModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="bulkDeleteModalTitle">
+  <div class="modal">
+    <h3 id="bulkDeleteModalTitle">Удалить выбранные?</h3>
+    <p id="bulkDeleteText">—</p>
+    <div class="modal-actions">
+      <button type="button" onclick="closeBulkDelete()">Отмена</button>
+      <button type="button" class="danger" id="confirmBulkDelete">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div id="previewModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="previewName">
+  <div class="modal preview-modal">
+    <div class="preview-head">
+      <span class="fname" id="previewName">preview</span>
+      <label class="preview-js-toggle">
+        <input type="checkbox" id="allowJs"> JS
+      </label>
+      <button id="reloadPreview" type="button" title="Перезагрузить" aria-label="Перезагрузить">
+        <svg class="icon icon-sm"><use href="#i-refresh"/></svg>
+      </button>
+      <button type="button" onclick="closePreview()" aria-label="Закрыть">×</button>
+    </div>
+    <iframe id="previewFrame" sandbox=""></iframe>
+  </div>
+</div>
+
+<div id="imgModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Просмотр изображения">
+  <div class="modal img-modal">
+    <button class="close-img" type="button" onclick="closeImg()" aria-label="Закрыть">×</button>
+    <img id="imgModalPic" alt="">
+  </div>
+</div>
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+<script src="./version.js"></script>
+<script src="./js/0-utils.js"></script>
+<script src="./js/1-config.js"></script>
+<script src="./js/2-state.js"></script>
+<script src="./js/3-markdown.js"></script>
+<script src="./js/4-db.js"></script>
+<script src="./js/5-theme.js"></script>
+<script src="./js/6-models.js"></script>
+<script src="./js/7-chats-core.js"></script>
+<script src="./js/8-sidebar.js"></script>
+<script src="./js/9-messages.js"></script>
+<script src="./js/10a-composer-context.js"></script>
+<script src="./js/10b-composer-files.js"></script>
+<script src="./js/10c-composer-ui.js"></script>
+<script src="./js/10d-composer-send.js"></script>
+<script src="./js/10e-composer-continue.js"></script>
+<script src="./js/11-modals.js"></script>
+<script src="./js/12-payments.js"></script>
+<script src="./js/13-import-export.js"></script>
+<script src="./js/13b-deepseek-import.js"></script>
+<script src="./js/14-init.js"></script>
+<script src="./js/15-mobile.js"></script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then((reg) => console.log('[SW] registered:', reg.scope))
+        .catch((err) => console.warn('[SW] registration failed:', err));
+    });
+  }
+</script>
+
+</body>
+</html>

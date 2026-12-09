@@ -1,0 +1,164 @@
+/* ============================================================
+   ChatD — Design Tokens
+   ------------------------------------------------------------
+   Структура:
+     1. Темы (dark / light) — только цвета
+     2. Общие токены — spacing, z-index, transitions, размеры
+     3. Производные цвета (rgba-обёртки) — внутри каждой темы
+   ============================================================ */
+
+/* ============================================================
+   1. ТЕМА: dark (по умолчанию)
+   ============================================================ */
+:root[data-theme="dark"]{
+  color-scheme: dark;
+
+  /* --- базовая палитра --- */
+  --bg:              #1a1a1a;
+  --bg-sidebar:      #151515;
+  --bg-elev:         #262626;
+  --bg-elev-2:       #333333;
+  --bg-elev-3:       #3a3a3a;   /* алиас-уровень для hover в меню */
+  --bg-elev-4:       #444444;   /* резерв */
+  --bg-hover:        #2a2a2a;
+  --bg-code:         #1f1f1f;
+  --bg-code-inline:  #2b2b2b;
+  --bg-user:         #4d6bfe;
+
+  --border:          #262626;
+  --border-strong:   #2e2e2e;
+
+  --text:            #e6e6e6;
+  --text-dim:        #a8a8a8;
+  --text-mute:       #7a7a7a;
+  --text-faint:      #555555;
+
+  --accent:          #4d6bfe;
+  --accent-hover:    #3d5aeb;
+
+  --danger:          #ef6b6b;
+  --danger-hover:    #e5484d;
+  --success:         #4ade80;
+  --warning:         #f5a524;
+
+  --user-avatar:     #4d6bfe;
+
+  --overlay:         rgba(0,0,0,.75);
+  --overlay-sidebar: rgba(0,0,0,.5);
+
+  --shadow:          0 10px 40px rgba(0,0,0,.6);
+  --shadow-sm:       0 2px 8px rgba(0,0,0,.35);
+
+  --scrollbar:       #333333;
+  --scrollbar-hover: #444444;
+
+  /* --- производные (rgba от accent/danger/success) --- */
+  --accent-10:       rgba(77,107,254,.10);
+  --accent-15:       rgba(77,107,254,.15);
+  --accent-20:       rgba(77,107,254,.20);
+  --accent-30:       rgba(77,107,254,.30);
+
+  --danger-10:       rgba(239,107,107,.10);
+  --danger-20:       rgba(239,107,107,.20);
+  --danger-30:       rgba(239,107,107,.30);
+
+  --success-15:      rgba(74,222,128,.15);
+}
+
+/* ============================================================
+   1. ТЕМА: light
+   ============================================================ */
+:root[data-theme="light"]{
+  color-scheme: light;
+
+  --bg:              #ffffff;
+  --bg-sidebar:      #f6f7fb;
+  --bg-elev:         #f0f1f5;
+  --bg-elev-2:       #e3e5ec;
+  --bg-elev-3:       #d8dae3;
+  --bg-elev-4:       #cdd0da;
+  --bg-hover:        #eef0f6;
+  --bg-code:         #f5f6fa;
+  --bg-code-inline:  #eef0f5;
+  --bg-user:         #4d6bfe;
+
+  --border:          #e4e6ec;
+  --border-strong:   #d3d6de;
+
+  --text:            #1a1a1a;
+  --text-dim:        #5a5a5a;
+  --text-mute:       #8a8a8a;
+  --text-faint:      #a8a8a8;
+
+  --accent:          #4d6bfe;
+  --accent-hover:    #3d5aeb;
+
+  --danger:          #e5484d;
+  --danger-hover:    #cf3c41;
+  --success:         #22c55e;
+  --warning:         #e08c00;
+
+  --user-avatar:     #4d6bfe;
+
+  --overlay:         rgba(0,0,0,.5);
+  --overlay-sidebar: rgba(0,0,0,.4);
+
+  --shadow:          0 10px 40px rgba(0,0,0,.15);
+  --shadow-sm:       0 2px 8px rgba(0,0,0,.08);
+
+  --scrollbar:       #d4d4d4;
+  --scrollbar-hover: #b0b0b0;
+
+  --accent-10:       rgba(77,107,254,.08);
+  --accent-15:       rgba(77,107,254,.12);
+  --accent-20:       rgba(77,107,254,.18);
+  --accent-30:       rgba(77,107,254,.28);
+
+  --danger-10:       rgba(229,72,77,.08);
+  --danger-20:       rgba(229,72,77,.16);
+  --danger-30:       rgba(229,72,77,.28);
+
+  --success-15:      rgba(34,197,94,.15);
+}
+
+/* ============================================================
+   2. ОБЩИЕ ТОКЕНЫ (одинаковые для всех тем)
+   ============================================================ */
+:root{
+  /* --- типографика --- */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* --- spacing scale (шаг 4px) --- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* --- радиусы --- */
+  --r-bubble: 18px;
+  --r-input:  16px;
+  --r-code:   10px;
+  --r-btn:    8px;
+  --r-chip:   6px;
+
+  /* --- размеры layout --- */
+  --w-sidebar: 260px;
+  --h-header:  52px;
+  --max-msg:   820px;
+
+  /* --- z-index scale (единая иерархия, никаких магических чисел) --- */
+  --z-sticky:    10;
+  --z-sidebar:   30;
+  --z-menu:      40;
+  --z-overlay:   150;
+  --z-modal:     200;
+
+  /* --- transitions --- */
+  --t-fast: .12s ease;
+  --t-base: .2s ease;
+  --t-slow: .25s ease;
+}

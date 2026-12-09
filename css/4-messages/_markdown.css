@@ -1,0 +1,228 @@
+/* ============================================================
+   _markdown.css — MARKDOWN, CODE BLOCK, ТАБЛИЦЫ, .bubble img
+   Вынесено из 4-messages.css. Стили не менялись.
+   ============================================================ */
+
+/* ============================================================
+   MARKDOWN
+   ============================================================ */
+.bubble p{ margin: 0 0 var(--sp-3); }
+.bubble p:last-child{ margin-bottom: 0; }
+
+.bubble h1,
+.bubble h2,
+.bubble h3,
+.bubble h4,
+.bubble h5,
+.bubble h6{
+  margin: var(--sp-5) 0 10px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--text);
+}
+.bubble h1{ font-size: 24px; margin: var(--sp-6) 0 var(--sp-3); }
+.bubble h2{ font-size: 20px; margin: 22px 0 10px; }
+.bubble h3{ font-size: 17px; margin: var(--sp-5) 0 var(--sp-2); }
+.bubble h4{ font-size: 15px; }
+.bubble h5{ font-size: 14px; }
+.bubble h6{ font-size: 13px; color: var(--text-dim); }
+
+.bubble ul,
+.bubble ol{
+  margin: var(--sp-2) 0 var(--sp-3);
+  padding-left: var(--sp-6);
+}
+.bubble li{ margin: 3px 0; }
+.bubble li > ul,
+.bubble li > ol{ margin: var(--sp-1) 0; }
+
+.bubble blockquote{
+  margin: var(--sp-3) 0;
+  padding: 6px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--bg-elev);
+  border-radius: 0 6px 6px 0;
+  color: var(--text-dim);
+}
+.bubble blockquote p:last-child{ margin-bottom: 0; }
+
+.bubble hr{
+  border: 0;
+  height: 1px;
+  background: var(--border-strong);
+  margin: 18px 0;
+}
+
+.bubble a{
+  color: var(--accent);
+  text-decoration: none;
+}
+.bubble a:hover{ text-decoration: underline; }
+
+.bubble code{
+  background: var(--bg-code-inline);
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: .9em;
+  font-family: var(--font-mono);
+}
+
+/* ============================================================
+   CODE BLOCK — единственное место в проекте
+   ============================================================ */
+.code-block{
+  position: relative;
+  margin: 14px 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-code);
+  background: var(--bg-code);
+  max-width: 100%;
+  /* НЕ ставим overflow: hidden — иначе sticky в шапке не работает */
+}
+
+.code-header{
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px var(--sp-3);
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 12px;
+  color: var(--text-dim);
+  gap: var(--sp-2);
+  border-radius: var(--r-code) var(--r-code) 0 0;
+}
+
+.code-lang{
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.code-actions{
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.code-actions button{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--text-mute);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+.code-actions button svg{
+  width: 16px;
+  height: 16px;
+}
+.code-actions button:hover{
+  background: var(--bg-elev-2);
+  color: var(--text);
+}
+.code-actions button:active{ transform: scale(.95); }
+.code-actions button.copied{ color: var(--success); }
+
+.bubble pre{
+  background: var(--bg-code);
+  border: 0;
+  padding: 14px var(--sp-4);
+  margin: 0;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 100%;
+  border-radius: 0 0 var(--r-code) var(--r-code);
+}
+
+/* Если шапки нет — скругляем pre со всех сторон */
+.code-block > pre:first-child{
+  border-radius: var(--r-code);
+}
+
+.bubble pre{
+  background: var(--bg-code);
+  border: 0;
+  padding: 14px var(--sp-4);
+  margin: 0;
+  max-height: 400px;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 100%;
+  border-radius: 0 0 var(--r-code) var(--r-code);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.bubble pre::-webkit-scrollbar{
+  width: 8px;
+  height: 8px;
+}
+.bubble pre::-webkit-scrollbar-thumb{
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+.bubble pre::-webkit-scrollbar-track{
+  background: transparent;
+}
+
+/* ============================================================
+   ТАБЛИЦЫ
+   ============================================================ */
+.bubble table{
+  border-collapse: collapse;
+  margin: var(--sp-3) 0;
+  font-size: 14px;
+  width: auto;
+  border-radius: 8px;
+  overflow: hidden;
+  max-width: 100%;
+  display: block;
+  overflow-x: auto;
+}
+.bubble th,
+.bubble td{
+  border: 1px solid var(--border-strong);
+  padding: var(--sp-2) 14px;
+  text-align: left;
+}
+.bubble th{
+  background: var(--bg-elev);
+  font-weight: 600;
+}
+.bubble tr:nth-child(even) td{ background: var(--bg-elev); }
+
+.bubble img{
+  max-width: 100%;
+  border-radius: 8px;
+  margin: var(--sp-2) 0;
+}
+/* Принудительный фикс для светлой темы поверх atom-one-dark */
+:root[data-theme="light"] .code-block,
+:root[data-theme="light"] .code-block .code-header,
+:root[data-theme="light"] .code-block pre,
+:root[data-theme="light"] .code-block pre code {
+  background-color: #f5f6fa !important; /* Светлый фон */
+  color: #1a1a1a !important;            /* Темный текст */
+}
+
+:root[data-theme="light"] .code-block .code-header {
+  background-color: #f0f1f5 !important; /* Шапка чуть темнее */
+  border-bottom-color: #d3d6de !important;
+}
+
+:root[data-theme="light"] .code-header .code-lang {
+  color: #8a8a8a !important;
+}

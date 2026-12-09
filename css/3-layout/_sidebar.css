@@ -1,0 +1,261 @@
+/* ============================================================
+   _sidebar.css — #sidebar, .sb-btn, .sb-icon-btn, .bulk-bar,
+                   #chatList, .sb-footer, .folder-status
+   Вынесено из 3-layout.css. Стили не менялись.
+   ============================================================ */
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+#sidebar{
+  width: var(--w-sidebar);
+  background: var(--bg-sidebar);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  z-index: var(--z-sidebar);
+  flex-shrink: 0;
+  transition: transform var(--t-slow), margin-left var(--t-slow);
+}
+
+/* Мобила: sidebar выезжает поверх контента */
+@media (max-width: 700px){
+  #sidebar{
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    height: 100dvh;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateX(0);
+    box-shadow: var(--shadow-sm);
+  }
+  #sidebar.hidden{
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+}
+
+/* Десктоп: hidden — no-op (страховка) */
+@media (min-width: 701px){
+  #sidebar.hidden{
+    transform: none;
+    position: static;
+    height: auto;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+/* Десктоп: сворачивание сайдбара кнопкой #toggleSidebar (body.sidebar-collapsed) */
+@media (min-width: 701px){
+  body.sidebar-collapsed #sidebar{
+    margin-left: calc(-1 * var(--w-sidebar));
+    border-right: 0;
+  }
+}
+
+/* --- Бренд (логотип + имя), над «Новый чат» --- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  user-select: none;
+}
+.brand-logo {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: block;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.brand-name {
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--accent, #4D6BFE);
+  line-height: 1;
+}
+[data-theme="dark"] .brand-name,
+.dark .brand-name {
+  color: var(--accent, #4D6BFE);
+}
+
+/* тёмная тема — бренд светлым текстом */
+[data-theme="dark"] .brand-name,
+.dark .brand-name {
+  color: var(--text, #f5f5f5);
+}
+
+#sidebar .top{
+  padding: var(--sp-2) var(--sp-3);
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--sp-2);
+}
+/* «Новый чат» растягивается, шестерёнка — фиксированная квадратная */
+#sidebar .top .sb-btn{ flex: 1 1 auto; min-width: 0; }
+.sb-icon-btn{
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  align-self: stretch;
+  padding: 0;
+  background: var(--bg-elev);
+  color: var(--text-dim);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-btn);
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.sb-icon-btn:hover{ background: var(--bg-elev-2); color: var(--text); }
+.sb-icon-btn svg{ width: 18px; height: 18px; }
+
+/* --- Кнопка «Новый чат» — единственное объявление --- */
+/* --- Кнопка «Новый чат» — стиль DeepSeek --- */
+.sb-btn{
+  display: flex;
+  align-items: center;
+  justify-content: center;      /* ← текст по центру */
+  gap: 8px;
+  width: 100%;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;          /* ← мягкое скругление */
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  text-align: center;           /* ← на случай, если текст в span */
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.sb-btn:hover{ background: var(--accent-hover); }
+.sb-btn:active{ transform: scale(0.985); }
+.sb-btn svg{ width: 18px; height: 18px; flex-shrink: 0; }
+
+
+/* --- Панель массовых действий --- */
+.bulk-bar{
+  display: none;
+  padding: var(--sp-2) var(--sp-3);
+  gap: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-sidebar);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.bulk-bar.visible{ display: flex; }
+.bulk-bar .count{
+  font-size: 12px;
+  color: var(--text-dim);
+  flex: 1;
+  min-width: 0;
+}
+.bulk-bar button{
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  color: var(--text-dim);
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.bulk-bar button:hover{
+  background: var(--bg-elev-2);
+  color: var(--text);
+}
+.bulk-bar button.danger{
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.bulk-bar button.danger:hover{
+  background: var(--danger);
+  color: #fff;
+}
+.bulk-bar button.cancel{ border-color: transparent; }
+
+/* --- Список чатов --- */
+#chatList{
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-1) var(--sp-1) var(--sp-2);
+}
+
+/* --- Footer — единственное объявление --- */
+.sb-footer{
+  position: relative;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-top: auto;
+}
+
+.sb-footer .more-btn{
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: 0;
+  color: var(--text-dim);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.sb-footer .more-btn:hover,
+.sb-footer .more-btn.active{
+  background: var(--bg-elev);
+  color: var(--text);
+}
+.sb-footer .more-btn svg{ width: 18px; height: 18px; }
+
+.sb-footer .folder-status{
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--text-mute);
+  background: transparent;
+  border: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-left: 0;
+  opacity: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sb-footer .folder-status .dot{
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-mute);
+  flex-shrink: 0;
+}
+.sb-footer .folder-status.active .dot{ background: var(--success); }
+.sb-footer .folder-status.error .dot{ background: var(--danger); }
+.sb-footer .folder-status .name{
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

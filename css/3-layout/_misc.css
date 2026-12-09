@@ -1,0 +1,37 @@
+/* ============================================================
+   _misc.css — .empty-hint, .form-row, .ctx-stats-box
+   (бывшие UTILITIES из inline-стилей index.html)
+   Вынесено из 3-layout.css. Стили не менялись.
+   ============================================================ */
+
+/* ============================================================
+   UTILITIES (перенесено из inline-стилей index.html)
+   ============================================================ */
+.empty-hint{
+  font-size: 12px;
+  margin-top: var(--sp-2);
+  color: var(--text-mute);
+}
+
+.form-row{
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: 10px;
+}
+.form-row input[type="checkbox"]{
+  width: auto;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.ctx-stats-box{
+  margin-top: 14px;
+  padding: 10px;
+  background: var(--bg-elev-2);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+.ctx-stats-box b{ color: var(--text); }

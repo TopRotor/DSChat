@@ -1,0 +1,153 @@
+/* ============================================================
+   _attachments.css — .attach-chip, .msg-files, .attach-sent,
+                       .file-block
+   Вынесено из 4-messages.css. Стили не менялись.
+   ============================================================ */
+
+/* ============================================================
+   ATTACHMENTS (в сообщениях и в composer)
+   ============================================================ */
+.attach-chip{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-elev-2);
+  padding: 5px var(--sp-2);
+  border-radius: var(--r-chip);
+  font-size: 12px;
+  max-width: 240px;
+  color: var(--text);
+}
+.attach-chip .attach-chip-icon{
+  font-size: 14px;
+  flex-shrink: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.attach-chip .name{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+}
+.attach-chip .rm,
+.attach-chip .preview-btn{
+  background: none;
+  border: 0;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.attach-chip .rm:hover{ color: var(--danger); }
+.attach-chip .preview-btn{ color: var(--accent); }
+
+/* Картинка — чип как мини-превью (в composer) */
+.attach-chip.img{
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  position: relative;
+  max-width: none;
+}
+.attach-chip.img img{
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+}
+.attach-chip.img .name{ display: none; }
+.attach-chip.img .rm{
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: rgba(0,0,0,.6);
+  color: #fff;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  z-index: 1;
+}
+.attach-chip.img .rm:hover{
+  background: var(--danger);
+  color: #fff;
+}
+
+/* Обёртки вложений в сообщениях */
+.msg-files{
+  margin-bottom: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Вложенные картинки, отправленные в сообщении */
+.attach-sent{ display: inline-block; max-width: 100%; }
+.attach-sent img{
+  display: block;
+  max-width: min(320px, 100%);
+  max-height: 320px;
+  border-radius: 10px;
+  cursor: zoom-in;
+  object-fit: cover;
+}
+
+/* Файлы (details) в сообщении */
+.file-block{
+  margin: var(--sp-2) 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-elev);
+  overflow: hidden;
+  max-width: 100%;
+}
+.file-block > summary{
+  padding: var(--sp-2) var(--sp-3);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text);
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.file-block > summary::-webkit-details-marker{ display: none; }
+.file-block > summary::before{
+  content: '▸';
+  display: inline-block;
+  color: var(--text-mute);
+  transition: transform var(--t-fast);
+  font-size: 10px;
+}
+.file-block[open] > summary::before{ transform: rotate(90deg); }
+.file-block > summary:hover{ background: var(--bg-elev-2); }
+.file-block > pre{
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  background: var(--bg-code);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  max-height: 280px;
+  overflow: auto;
+  border-top: 1px solid var(--border-strong);
+  white-space: pre;
+}

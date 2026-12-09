@@ -1,0 +1,295 @@
+/* ============================================================
+   _composer.css — стили для поля ввода и панели инструментов
+   Структура:
+     #composer
+       #scrollDownBtn
+       .composer-container
+         #inp
+         .composer-toolbar
+           #settingsBtn.tool-btn
+           .model-wrap > #modelSelect
+           #contextBtn.tool-btn.ctx-btn > .ctx-badge
+           .toolbar-spacer
+           #attachBtn.tool-btn
+           #stopBtn.tool-btn
+           #sendBtn.send-btn
+       #attachPreview.attachments
+       .hint
+   ============================================================ */
+
+/* ============================================================
+   1. КОНТЕЙНЕР КОМПОЗЕРА
+   ============================================================ */
+#composer {
+  padding: var(--sp-2) var(--sp-3) var(--sp-4);
+  padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+  max-width: var(--max-msg);
+  margin: 0 auto;
+  width: 100%;
+  flex-shrink: 0;
+  position: relative; /* База для абсолютного позиционирования #scrollDownBtn */
+}
+
+.composer-container {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--r-input);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color var(--t-base);
+}
+.composer-container:focus-within {
+  border-color: var(--accent);
+}
+
+/* ============================================================
+   2. ПОЛЕ ВВОДА
+   ============================================================ */
+#inp {
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  resize: none;
+  font-size: 15px;
+  line-height: 1.5;
+  max-height: 180px;
+  font-family: inherit;
+  padding: 4px 6px;
+}
+#inp:focus {
+  outline: none;
+}
+#inp::placeholder {
+  color: var(--text-faint);
+}
+
+/* ============================================================
+   3. ПАНЕЛЬ ИНСТРУМЕНТОВ (TOOLBAR)
+   ============================================================ */
+.composer-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+.toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+/* --- Общие стили для круглых кнопок --- */
+.tool-btn,
+.send-btn {
+  border: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast);
+}
+
+.tool-btn .icon,
+.send-btn .icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- Служебные кнопки (настройки, контекст, плюс) --- */
+.tool-btn {
+  background: transparent;
+  color: var(--text-mute);
+}
+.tool-btn:hover {
+  background: var(--bg-elev-2);
+  color: var(--text);
+}
+.tool-btn:active {
+  transform: scale(0.96);
+}
+
+/* --- Кнопка «Отправить» --- */
+.send-btn {
+  background: var(--accent);
+  color: #fff;
+  width: 36px;
+  height: 36px;
+}
+.send-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+.send-btn:disabled {
+  background: var(--bg-elev-2);
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+.send-btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.send-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* --- Кнопка «Стоп» --- */
+#stopBtn {
+  display: none;
+  background: var(--danger);
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  box-shadow: var(--shadow-sm);
+}
+#stopBtn.show {
+  display: inline-flex;
+}
+#stopBtn:hover {
+  background: var(--danger-hover);
+}
+#stopBtn:active {
+  transform: scale(0.97);
+}
+#stopBtn .icon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  stroke: none;
+}
+
+/* ============================================================
+   4. ВЫБОР МОДЕЛИ
+   ============================================================ */
+.model-wrap {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+#modelSelect {
+  background: var(--bg-elev-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  line-height: 1.2;
+  max-width: 150px;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+#modelSelect:hover {
+  border-color: var(--accent);
+}
+#modelSelect:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* ============================================================
+   5. БЕЙДЖ КОНТЕКСТА
+   ============================================================ */
+.ctx-btn {
+  position: relative; /* Родитель для абсолютного бейджа */
+}
+
+.ctx-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0 4px;
+  min-width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 2;
+  /* Обводка цветом фона кнопки, чтобы бейдж не сливался с иконкой */
+  box-shadow: 0 0 0 2px var(--bg-elev);
+}
+
+/* ============================================================
+   6. ПРЕВЬЮ ВЛОЖЕНИЙ
+   ============================================================ */
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--sp-2);
+  padding: 0 var(--sp-1);
+}
+
+/* ============================================================
+   7. ПОДСКАЗКА
+   ============================================================ */
+.hint {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: var(--sp-2);
+}
+
+/* ============================================================
+   8. КНОПКА ПРОКРУТКИ ВНИЗ
+   ============================================================ */
+#scrollDownBtn {
+  position: absolute;
+  right: 24px;
+  left: auto;
+  bottom: calc(100% + 12px);
+  transform: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  z-index: var(--z-sticky);
+  transition: background var(--t-fast), transform var(--t-fast);
+}
+#scrollDownBtn.show {
+  display: inline-flex;
+}
+#scrollDownBtn:hover {
+  background: var(--bg-elev);
+}
+#scrollDownBtn:active {
+  transform: scale(0.95);
+}
+#scrollDownBtn .icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

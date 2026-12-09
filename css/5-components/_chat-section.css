@@ -1,0 +1,85 @@
+/* ============================================================
+   _chat-section.css — .chat-section*, .date-divider, .date-group*
+   Вынесено из 5-components.css. Стили не менялись.
+   ============================================================ */
+
+/* ============================================================
+   CHAT SECTIONS (сворачиваемые группы)
+   ============================================================ */
+.chat-section{ margin-bottom: var(--sp-2); }
+.chat-section-header{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-mute);
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--t-fast);
+}
+.chat-section-header:hover{ color: var(--text-dim); }
+.chat-section-header .arrow{
+  display: inline-flex;
+  align-items: center;
+  transition: transform var(--t-fast);
+}
+.chat-section-header .arrow .icon{ width: 12px; height: 12px; }
+.chat-section.collapsed .arrow{ transform: rotate(-90deg); }
+.chat-section.collapsed .chat-section-body{ display: none; }
+.chat-section-header .count{
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 10px;
+  color: var(--text-mute);
+}
+
+/* ---------- Отсечка-заголовок даты ---------- */
+.date-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-dim);
+  opacity: 0.7;
+  user-select: none;
+  pointer-events: none;   /* отсечка не кликабельна */
+}
+.date-divider .dd-title { white-space: nowrap; }
+.date-divider .dd-line  { flex: 1; height: 1px; background: currentColor; opacity: 0.25; }
+
+/* ---------- Сворачиваемая подгруппа (закреплённые) ---------- */
+.date-group { margin: 2px 0; }
+
+.date-group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-dim);
+  opacity: 0.75;
+  cursor: pointer;
+  user-select: none;
+}
+.date-group-header:hover { opacity: 1; }
+.date-group-header .count { margin-left: auto; font-weight: 400; opacity: 0.6; }
+
+.date-group-header .dg-arrow {
+  display: inline-flex;
+  transition: transform 0.15s ease;
+}
+.date-group.collapsed .date-group-header .dg-arrow { transform: rotate(-90deg); }
+
+.date-group.collapsed .date-group-body { display: none; }
+.date-group-body { display: flex; flex-direction: column; }
