@@ -9,7 +9,7 @@
 @import url("./5-components/_chat-item.css");
 @import url("./5-components/_chat-section.css");
 @import url("./5-components/_header-chips.css");
-
+/* @import url("./5-components/_composer-chips.css"); — УДАЛЕНО: старая копия композера */
 
 @import url("./5-components/_menu.css");
 @import url("./5-components/_modal.css");

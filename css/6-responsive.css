@@ -53,16 +53,16 @@
   #balanceBox .lbl,
   #balanceBox .sep{ display: none; }
 
-/* Кнопка контекста — показываем бейдж, но компактнее */
-.ctx-badge {
-  display: inline-flex;
-  font-size: 8px;      /* чуть меньше на мобиле */
-  min-width: 14px;
-  height: 14px;
-  padding: 0 3px;
-  top: -3px;
-  right: -3px;
-}
+  /* Бейдж контекста — компактнее, но НЕ прячем (фон/цвет из _composer.css) */
+  .ctx-badge {
+    display: inline-flex;
+    font-size: 8px;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    top: -3px;
+    right: -3px;
+  }
 
   /* --- Сообщения --- */
   .msg-wrap{ padding: 0 var(--sp-3); }
@@ -82,23 +82,17 @@
   .bubble ul,
   .bubble ol{ padding-left: var(--sp-5); }
 
-  /* --- Code block: НЕ sticky на мобиле --- */
-  
-    /* --- Code block: sticky на мобиле тоже (кнопка копирования должна якориться) --- */
+  /* --- Code block: sticky на мобиле (кнопка копирования якорится) --- */
   .code-header{
     position: sticky;
     top: 0;
     z-index: 3;
     padding: 4px 10px;
     font-size: 11px;
-    /* фон обязателен, иначе под шапкой будет просвечивать код */
     background: var(--code-header-bg, var(--bg-2, #1e1e1e));
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }
-
-  
-  
   .code-actions button{ width: 26px; height: 26px; }
   .bubble pre{ padding: 10px var(--sp-3); font-size: 12px; }
   .bubble pre code{ font-size: 12px; }
@@ -109,20 +103,20 @@
     /* СОХРАНЯЕМ safe-area снизу (чтобы не потерять «домашнюю полоску») */
     padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
   }
-  .input-box{ padding: 6px 6px 6px 6px; }
   #inp{ font-size: 16px; padding: 6px 4px; } /* 16px — чтобы iOS не зумил */
   #sendBtn,
   #stopBtn{ width: 34px; height: 34px; }
   #attachBtn{ width: 34px; height: 34px; }
   .hint{ font-size: 10px; }
 
-/* --- Кнопка "вниз" --- */
-#scrollDownBtn{
-  right: 12px;
-  bottom: calc(100% + 8px); /* меньше отступ сверху */
-  width: 34px;
-  height: 34px;
-}
+  /* --- Кнопка "вниз" --- */
+  #scrollDownBtn{
+    right: 12px;
+    bottom: calc(100% + 8px);
+    width: 34px;
+    height: 34px;
+  }
+
   /* --- Модалки --- */
   .modal-overlay{ padding: var(--sp-3); }
   .modal{
@@ -161,7 +155,7 @@
    ============================================================ */
 @media (max-width: 380px){
   #modelSelect{ max-width: 100px; }
-  #chatTitle{ display: none; }  /* освобождаем место */
+  #chatTitle{ display: none; }
   .msg.user-msg .bubble{ max-width: 90%; }
   .bubble{ font-size: 14px; }
 }
@@ -187,8 +181,6 @@
    HOVER: NONE (тач-устройства)
    ============================================================ */
 @media (hover: none){
-  /* На таче нет hover — показываем кнопки действий всегда.
-     ИСПРАВЛЕНО: .dots → .ci-more (кнопка «⋯» в chat-item). */
   .chat-item .ci-more{ opacity: .7; }
   .chat-item .ci-pin,
   .chat-item .ci-copy{ opacity: .7; }
