@@ -1,8 +1,6 @@
 /* ============================================================
    _header.css — #main, #header, #toggleSidebar, .header-btn,
-                  #modelSelect, #chatTitle, #balanceBox,
-                  .ctx-btn, .ctx-badge
-   Вынесено из 3-layout.css. Стили не менялись.
+                  #modelSelect, #chatTitle, #balanceBox
    ============================================================ */
 
 /* ============================================================
@@ -64,7 +62,6 @@
 #modelSelect:hover{ background: var(--bg-elev); }
 
 #chatTitle{
- 
   font-size: 14px;
   color: var(--text);
   font-weight: 500;
@@ -99,26 +96,6 @@
 #balanceBox .sep{ color: var(--text-faint); }
 #balanceBox.loading .val{ opacity: .4; }
 
-/* --- Кнопка контекста --- */
-.ctx-btn{
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding-right: 8px !important;
-}
-.ctx-badge{
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--accent);
-  background: var(--accent-15);
-  padding: 1px 5px;
-  border-radius: 8px;
-  min-width: 16px;
-  text-align: center;
-  line-height: 1.4;
-}
-
 /* --- Группы header (левая / центральная / правая) --- */
 .header-left{
   display: flex;
@@ -132,7 +109,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 0;          /* чтобы #chatTitle мог обрезаться */
+  min-width: 0;
 }
 
 .header-right{
@@ -140,5 +117,5 @@
   align-items: center;
   gap: var(--sp-2);
   flex-shrink: 0;
-  margin-left: auto;     /* 🔑 прижимает к правому краю */
+  margin-left: auto;
 }

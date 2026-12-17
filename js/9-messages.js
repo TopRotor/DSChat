@@ -1,7 +1,7 @@
 // ============================================================
 // 9. СООБЩЕНИЯ
 // Зависит от: 2-state.js (state, autoScroll, $messages, scrollBtnEl)
-//             3-markdown.js (renderMarkdownSafe, escapeHtml, lazyHighlightAllIn)
+//             3-markdown.js (renderMarkdownSafe, renderMarkdownUserSafe, escapeHtml, lazyHighlightAllIn)
 //             11-modals.js (openImg, openPreview)
 //             12-payments.js (appendMsgMeta, updateContextBtn)
 // ============================================================
@@ -10,12 +10,11 @@ const MESSAGES_PER_PAGE = 30;
 // --- Логика сворачивания длинных сообщений ---
 function initExpandButtons() {
   document.querySelectorAll('.msg.user-msg .bubble').forEach(bubble => {
-    // Если кнопка уже создана или сообщение короткое — пропускаем
     if (bubble.dataset.hasExpand) return;
     if (bubble.scrollHeight <= 300) return;
 
     bubble.dataset.hasExpand = 'true';
-    
+
     const btn = document.createElement('button');
     btn.className = 'expand-btn';
     btn.textContent = 'Показать полностью';
@@ -24,8 +23,7 @@ function initExpandButtons() {
       const isExpanded = bubble.classList.toggle('expanded');
       btn.textContent = isExpanded ? 'Свернуть' : 'Показать полностью';
     };
-    
-    // Вставляем кнопку в .msg-body сразу после пузыря
+
     bubble.parentNode.insertBefore(btn, bubble.nextSibling);
   });
 }
@@ -74,9 +72,7 @@ function renderMessages(){
   scrollToBottomStable(true);
   updateScrollBtn();
   lazyHighlightAllIn($messages);
-  
-  // --- Инициализируем кнопки для истории чата ---
-  initExpandButtons(); 
+  initExpandButtons();
 }
 
 function renderMessagesPaged(extra){
@@ -115,8 +111,6 @@ function renderMessagesPaged(extra){
     $messages.scrollTop = newH - prevScrollHeight;
   });
   updateScrollBtn();
-  
-  // --- Инициализируем кнопки для подгруженных старых сообщений ---
   initExpandButtons();
 }
 
@@ -140,38 +134,68 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
   const bubble = document.createElement('div');
   bubble.className = 'bubble';
 
-  // 1) вложения — ДО контента, в общей обёртке .msg-files
+  // 1) вложения — ДО контента, все как аккуратные файлы-чипы
   if(files && files.length && role !== 'assistant'){
     const filesBox = document.createElement('div');
     filesBox.className = 'msg-files';
+
     files.forEach(f => {
       const isImage = f.mime && f.mime.startsWith('image/');
+
       if(isImage && f.dataUrl){
-        const wrapImg = document.createElement('div');
-        wrapImg.className = 'attach-sent';
-        const img = document.createElement('img');
-        img.src = f.dataUrl;
-        img.alt = f.name || '';
-        img.loading = 'lazy';
-        img.onclick = () => openImg(f.dataUrl);
-        wrapImg.appendChild(img);
-        filesBox.appendChild(wrapImg);
+        // Фото — как файл-чип, клик открывает превью
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'file-chip file-chip-img';
+        chip.title = f.name || 'Изображение';
+        chip.innerHTML =
+          '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<rect x="3" y="3" width="18" height="18" rx="2"/>' +
+            '<circle cx="8.5" cy="8.5" r="1.5"/>' +
+            '<path d="M21 15l-5-5L5 21"/>' +
+          '</svg>' +
+          '<span class="file-chip-name"></span>';
+        chip.querySelector('.file-chip-name').textContent = f.name || 'image';
+        chip.onclick = () => openImg(f.dataUrl);
+        filesBox.appendChild(chip);
+
       } else if(f.text && fileContents){
+        // Текстовый файл — тот же чип + раскрытие по клику
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'file-chip file-chip-text';
+        chip.title = f.name || 'Файл';
+        chip.innerHTML =
+          '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' +
+            '<polyline points="14 2 14 8 20 8"/>' +
+          '</svg>' +
+          '<span class="file-chip-name"></span>';
+        chip.querySelector('.file-chip-name').textContent = f.name || 'файл';
+
+        // Раскрытие содержимого под чипом
         const det = document.createElement('details');
         det.className = 'file-block';
-        const sum = document.createElement('summary');
-        sum.textContent = `📄 ${f.name || 'файл'}`;
-        det.appendChild(sum);
+        det.style.display = 'none';
         const pre = document.createElement('pre');
         pre.textContent = fileContents;
         det.appendChild(pre);
+
+        chip.onclick = () => {
+          const open = det.style.display !== 'none';
+          det.style.display = open ? 'none' : 'block';
+          chip.classList.toggle('open', !open);
+        };
+
+        filesBox.appendChild(chip);
         filesBox.appendChild(det);
       }
     });
+
     if(filesBox.children.length) bubble.appendChild(filesBox);
   }
 
-   // 2) контент
+  // 2) контент
   const contentEl = document.createElement('div');
   contentEl.className = 'content';
   if(text){
@@ -191,7 +215,7 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
 
   body.appendChild(bubble);
 
-  // ← NEW: строка действий под сообщением (стиль DeepSeek)
+  // строка действий под сообщением (стиль DeepSeek)
   const actions = document.createElement('div');
   actions.className = 'msg-actions';
   actions.innerHTML = `
@@ -202,7 +226,6 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
       </svg>
     </button>`;
   body.appendChild(actions);
-  // ← /NEW
 
   if(role === 'user'){
     msgEl.appendChild(body);
@@ -228,8 +251,7 @@ function appendMessageEl(role, text, files, fileContents, scroll){
 
   if(text) lazyHighlightAllIn(contentEl);
   if(scroll) scrollToBottomStable();
-  
-  // --- Проверяем, не нужно ли добавить кнопку для только что отправленного сообщения ---
+
   initExpandButtons();
 
   return { msgEl, bubble, contentEl };
