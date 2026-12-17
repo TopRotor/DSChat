@@ -99,26 +99,6 @@
 #balanceBox .sep{ color: var(--text-faint); }
 #balanceBox.loading .val{ opacity: .4; }
 
-/* --- Кнопка контекста --- */
-.ctx-btn{
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding-right: 8px !important;
-}
-.ctx-badge{
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--accent);
-  background: var(--accent-15);
-  padding: 1px 5px;
-  border-radius: 8px;
-  min-width: 16px;
-  text-align: center;
-  line-height: 1.4;
-}
-
 /* --- Группы header (левая / центральная / правая) --- */
 .header-left{
   display: flex;
