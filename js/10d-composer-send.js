@@ -50,7 +50,9 @@ async function send(){
 
   // Автозаголовок: переименовывает чат, только если он ещё «Новый чат».
   // (updateChatTitle из 7-chats-core.js до этого нигде не вызывался.)
-  if(typeof updateChatTitle === 'function') updateChatTitle(chat.id, text);
+if (typeof updateChatTitle === 'function' && chat.title === 'Новый чат') {
+  updateChatTitle(chat.id, text);
+}
 
   // Обнуляем composer и рисуем user-пузырь
   pendingFiles = [];
