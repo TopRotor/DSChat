@@ -2,7 +2,7 @@
 // sw.js — Service Worker для ChatD (PWA)
 // ============================================================
 
-const APP_VERSION = 'v1.4';
+const APP_VERSION = 'v1.5';
 
 // Метка времени сборки
 const d = new Date();

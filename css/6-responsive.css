@@ -1,16 +1,7 @@
 /* ============================================================
    6-responsive.css — мобила, планшет, safe-area
-   ------------------------------------------------------------
-   ВАЖНО: safe-area (env(safe-area-inset-*)) применяется
-   в 3-layout.css на конкретных контейнерах (#sidebar, #header,
-   #composer), НЕ на body. Поэтому здесь при переопределении
-   padding у #header и #composer нужно СОХРАНЯТЬ env(...),
-   иначе на iPhone «чёлка» и «домашняя полоска» перекроют UI.
    ============================================================ */
 
-/* ============================================================
-   ПЛАНШЕТ / УЗКИЙ ДЕСКТОП (≤ 900px)
-   ============================================================ */
 @media (max-width: 900px){
   :root{
     --w-sidebar: 240px;
@@ -18,21 +9,15 @@
   }
 }
 
-/* ============================================================
-   МОБИЛА (≤ 700px)
-   ============================================================ */
 @media (max-width: 700px){
 
-  /* --- Sidebar: размеры (позиционирование/hidden — в 3-layout.css) --- */
   #sidebar{
     width: 280px;
     max-width: 85vw;
   }
 
-  /* --- Шапка --- */
   #header{
     padding: var(--sp-2) var(--sp-2);
-    /* СОХРАНЯЕМ safe-area сверху (чтобы не потерять «чёлку») */
     padding-top: calc(var(--sp-2) + env(safe-area-inset-top, 0px));
     gap: 6px;
     min-height: 48px;
@@ -45,7 +30,6 @@
   }
   #chatTitle{ font-size: 13px; }
 
-  /* Баланс на мобиле — компактнее */
   #balanceBox{
     padding: 4px var(--sp-2);
     font-size: 11px;
@@ -53,7 +37,6 @@
   #balanceBox .lbl,
   #balanceBox .sep{ display: none; }
 
-  /* Бейдж контекста — компактнее, но НЕ прячем (фон/цвет из _composer.css) */
   .ctx-badge {
     display: inline-flex;
     font-size: 8px;
@@ -64,7 +47,6 @@
     right: -3px;
   }
 
-  /* --- Сообщения --- */
   .msg-wrap{ padding: 0 var(--sp-3); }
   .msg{ gap: 10px; margin-bottom: var(--sp-5); }
   .bubble{ font-size: 15px; line-height: 1.65; }
@@ -75,14 +57,12 @@
   .avatar{ width: 26px; height: 26px; font-size: 10px; }
   .avatar.ai{ font-size: 12px; }
 
-  /* Заголовки в markdown — компактнее */
   .bubble h1{ font-size: 20px; }
   .bubble h2{ font-size: 18px; }
   .bubble h3{ font-size: 16px; }
   .bubble ul,
   .bubble ol{ padding-left: var(--sp-5); }
 
-  /* --- Code block: sticky на мобиле (кнопка копирования якорится) --- */
   .code-header{
     position: sticky;
     top: 0;
@@ -97,19 +77,21 @@
   .bubble pre{ padding: 10px var(--sp-3); font-size: 12px; }
   .bubble pre code{ font-size: 12px; }
 
-  /* --- Composer --- */
   #composer{
     padding: var(--sp-2) var(--sp-2) var(--sp-3);
-    /* СОХРАНЯЕМ safe-area снизу (чтобы не потерять «домашнюю полоску») */
     padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
   }
-  #inp{ font-size: 16px; padding: 6px 4px; } /* 16px — чтобы iOS не зумил */
+ #inp {
+  font-size: 16px;
+  padding: 6px 8px 14px;
+  line-height: 24px;
+  min-height: 44px;
+}
   #sendBtn,
-  #stopBtn{ width: 34px; height: 34px; }
-  #attachBtn{ width: 34px; height: 34px; }
+  #stopBtn{ width: 32px; height: 32px; }
+  #attachBtn{ width: 32px; height: 32px; }
   .hint{ font-size: 10px; }
 
-  /* --- Кнопка "вниз" --- */
   #scrollDownBtn{
     right: 12px;
     bottom: calc(100% + 8px);
@@ -117,7 +99,6 @@
     height: 34px;
   }
 
-  /* --- Модалки --- */
   .modal-overlay{ padding: var(--sp-3); }
   .modal{
     padding: var(--sp-4);
@@ -125,34 +106,26 @@
     border-radius: 12px;
   }
 
-  /* --- Меню --- */
   .ctx-menu{ min-width: 160px; }
 
-  /* --- Toast --- */
   #toast{
     bottom: var(--sp-4);
     font-size: 12px;
     padding: 8px 14px;
   }
 
-  /* --- Вложения --- */
   .attach-chip{ max-width: 180px; font-size: 11px; }
   .attach-chip.img img{ width: 48px; height: 48px; }
 
-  /* --- Таблицы в markdown — горизонтальный скролл --- */
   .bubble table{ font-size: 13px; }
   .bubble th,
   .bubble td{ padding: 6px 10px; }
 
-  /* --- Действия под сообщением — чуть плотнее --- */
   .msg-actions{ gap: var(--sp-2); }
   .msg-act{ width: 26px; height: 26px; }
   .msg-act svg{ width: 14px; height: 14px; }
 }
 
-/* ============================================================
-   ОЧЕНЬ УЗКИЕ ЭКРАНЫ (≤ 380px)
-   ============================================================ */
 @media (max-width: 380px){
   #modelSelect{ max-width: 100px; }
   #chatTitle{ display: none; }
@@ -160,9 +133,6 @@
   .bubble{ font-size: 14px; }
 }
 
-/* ============================================================
-   LANDSCAPE НА ТЕЛЕФОНЕ (низкий экран)
-   ============================================================ */
 @media (max-height: 500px) and (orientation: landscape){
   #header{
     min-height: 40px;
@@ -177,9 +147,6 @@
   #inp{ max-height: 80px; }
 }
 
-/* ============================================================
-   HOVER: NONE (тач-устройства)
-   ============================================================ */
 @media (hover: none){
   .chat-item .ci-more{ opacity: .7; }
   .chat-item .ci-pin,

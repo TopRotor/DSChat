@@ -15,18 +15,18 @@
 .composer-container {
   background: var(--bg-elev);
   border: 1px solid var(--border);
-  border-radius: 32px;
+  border-radius: 28px;
   padding: 6px 8px 6px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   transition: border-color var(--t-base);
 }
 .composer-container:focus-within {
   border-color: var(--accent);
 }
 
-/* Поле ввода */
+/* Поле ввода — выше и с воздухом */
 #inp {
   width: 100%;
   box-sizing: border-box;
@@ -34,12 +34,12 @@
   border: 0;
   color: var(--text);
   resize: none;
-  font-size: 15px;
-  line-height: 1.4;
-  max-height: 180px;
-  min-height: 22px;
+  font-size: 16px;
+  line-height: 24px;
+  max-height: 200px;
+  min-height: 44px;
   font-family: inherit;
-  padding: 10px 10px 4px;
+  padding: 6px 12px 14px;
 }
 #inp:focus { outline: none; }
 #inp::placeholder { color: var(--text-faint); }
@@ -49,8 +49,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  min-height: 34px;
-  padding: 0 2px 2px;
+  min-height: 32px;
+  padding: 0 2px 0;
 }
 .toolbar-spacer { flex: 1 1 auto; }
 
@@ -63,8 +63,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   box-sizing: border-box;
   border-radius: 50% !important;
@@ -142,27 +142,34 @@
   stroke: none;
 }
 
-/* Группа «настройки + модель» — один пузырь */
+/* ============================================================
+   ГРУППА «НАСТРОЙКИ + МОДЕЛЬ» — В СТИЛЕ ПИЛЮЛИ (капсула)
+   ============================================================ */
 .composer-toolbar > #settingsBtn {
+  width: 34px;
+  height: 34px;
   border-radius: 999px 0 0 999px !important;
-  background: var(--bg-elev-2);
-  border: 1px solid var(--border) !important;
+  background: var(--bg-elev-2) !important;
+  border: 1px solid var(--border-strong) !important;
   border-right: 0 !important;
-  width: 36px;
-  height: 36px;
+  color: var(--text-mute);
 }
-/* Шестерёнка чуть крупнее */
+.composer-toolbar > #settingsBtn:hover {
+  background: var(--bg-elev) !important;
+  color: var(--text);
+}
 #settingsBtn .icon,
 #settingsBtn svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
 }
+
 .composer-toolbar > .model-wrap {
+  height: 34px;
   background: var(--bg-elev-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-left: 0;
   border-radius: 0 999px 999px 0;
-  height: 36px;
   padding-right: 4px;
   display: flex;
   align-items: center;
@@ -170,12 +177,12 @@
   flex-shrink: 1;
 }
 .composer-toolbar > .model-wrap #modelSelect {
-  height: 34px;
+  height: 32px;
   border: 0;
   background: transparent;
-  padding: 0 24px 0 8px;
+  padding: 0 24px 0 10px;
   border-radius: 0 999px 999px 0;
-  color: var(--text-mute);
+  color: var(--text-dim);
   font-size: 13px;
   max-width: 160px;
   -webkit-appearance: none;
@@ -184,11 +191,20 @@
   background-repeat: no-repeat;
   background-position: right 8px center;
   cursor: pointer;
+  text-overflow: ellipsis;
 }
 #modelSelect:hover { color: var(--text); }
 #modelSelect:focus { outline: none; }
 
-/* Бейдж контекста */
+/* Кнопка «контекст» рядом — круглая как tool-btn */
+#contextBtn {
+  width: 32px;
+  height: 32px;
+}
+
+/* ============================================================
+   БЕЙДЖ КОНТЕКСТА (абсолютно в правом верхнем углу слайдеров)
+   ============================================================ */
 .ctx-btn { position: relative; }
 .ctx-badge {
   position: absolute;
@@ -267,13 +283,15 @@
 /* Мобильная адаптация */
 @media (max-width: 640px) {
   .composer-container {
-    border-radius: 28px;
-    padding: 4px 6px;
+    border-radius: 24px;
+    padding: 6px 6px 6px;
+    gap: 4px;
   }
   #inp {
-    padding: 8px 8px 2px;
-    min-height: 20px;
+    padding: 6px 8px 14px;    /* ← было 6px — теперь как в основном блоке */
+    min-height: 44px;
     font-size: 16px;
+    line-height: 24px;
   }
   .tool-btn,
   .send-btn {
@@ -287,7 +305,7 @@
     width: 16px;
     height: 16px;
   }
-  .ctx-badge { display: none; }
+  .ctx-badge { display: inline-flex; }
   .composer-toolbar > #settingsBtn,
   .composer-toolbar > .model-wrap {
     height: 34px;
