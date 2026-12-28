@@ -2,6 +2,7 @@
 // 1. MARKDOWN-IT + DOMPURIFY
 // ============================================================
 
+<<<<<<< HEAD
 // HTML из текста показываем буквально. Разметку панелей кода создаёт renderer.
 const md = window.markdownit?.({
   html: false, linkify: true, breaks: true,
@@ -9,6 +10,15 @@ const md = window.markdownit?.({
     if (lang && window.hljs?.getLanguage(lang)) {
       try {
         return '<pre><code class="hljs language-' + esc(lang) + '">'
+=======
+// Инстанс для AI-сообщений: разрешаем HTML (нужен для fence-правила с <div class="code-block">)
+const md = window.markdownit({
+  html: true, linkify: true, breaks: false,
+  highlight: function (str, lang) {
+    if (lang && hljs.getLanguage(lang)) {
+      try {
+        return '<pre><code class="hljs language-' + lang + '">'
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
           + hljs.highlight(str, { language: lang, ignoreIllegals: true }).value
           + '</code></pre>';
       } catch (__) {}
@@ -20,14 +30,21 @@ const md = window.markdownit?.({
 // ОТДЕЛЬНЫЙ инстанс ТОЛЬКО для пользовательского ввода:
 // html:false — не парсить HTML, linkify:false — не превращать URL в ссылки,
 // breaks:true — переносы строк как в чате.
+<<<<<<< HEAD
 const mdUser = window.markdownit?.({
+=======
+const mdUser = window.markdownit({
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
   html: false,
   linkify: false,
   breaks: true,
   highlight: function () { return ''; }
 });
 
+<<<<<<< HEAD
 if(md){
+=======
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
 const defaultFence = md.renderer.rules.fence ||
   function(tokens, idx, options, env, self){ return self.renderToken(tokens, idx, options); };
 
@@ -56,7 +73,10 @@ md.renderer.rules.fence = function (tokens, idx, options, env, self) {
   return '<div class="code-block">' + header + html + '</div>';
 };
 
+<<<<<<< HEAD
 }
+=======
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
 
 function escapeHtml(s){
   return String(s)
@@ -67,10 +87,16 @@ function escapeHtml(s){
     .replace(/'/g,'&#39;');
 }
 
+<<<<<<< HEAD
 // --- Markdown ответа и подсветка кода. Исходный HTML отображается как текст. ---
 function renderMarkdownSafe(text){
   if(!text) return '';
   if(!md || !window.DOMPurify) return '<pre>'+esc(text)+'</pre>';
+=======
+// --- AI-сообщения: полный markdown + HTML + подсветка ---
+function renderMarkdownSafe(text){
+  if(!text) return '';
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
   try {
     const raw = md.render(String(text));
     return DOMPurify.sanitize(raw, {
@@ -86,9 +112,25 @@ function renderMarkdownSafe(text){
 // --- Пользовательские сообщения: ТОЛЬКО безопасный текст + базовый markdown ---
 function renderMarkdownUserSafe(text){
   if(!text) return '';
+<<<<<<< HEAD
   if(!mdUser || !window.DOMPurify) return '<pre>'+esc(text)+'</pre>';
   try {
     const raw = mdUser.render(String(text));
+=======
+  try {
+    // 1) Полное экранирование (включая кавычки)
+    const escaped = String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    // 2) Рендер отдельным инстансом БЕЗ html и БЕЗ linkify
+    const raw = mdUser.render(escaped);
+
+    // 3) Санитайз: только безопасные теги, БЕЗ img/svg/div/button
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
     return DOMPurify.sanitize(raw, {
       ALLOWED_TAGS: [
         'p','br','hr','strong','b','em','i','u','s','del','code','pre','span',
@@ -117,7 +159,11 @@ document.addEventListener('click', async (e) => {
     if (!codeBlock) return;
     const codeEl = codeBlock.querySelector('pre code');
     if (!codeEl) return;
+<<<<<<< HEAD
     const text = codeEl.textContent;
+=======
+    const text = codeEl.innerText;
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
 
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -156,7 +202,11 @@ document.addEventListener('click', async (e) => {
     if (!codeBlock) return;
     const codeEl = codeBlock.querySelector('pre code');
     if (!codeEl) return;
+<<<<<<< HEAD
     const htmlCode = codeEl.textContent;
+=======
+    const htmlCode = codeEl.innerText;
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
 
     if (typeof openPreview === 'function') {
       openPreview('preview.html', htmlCode);

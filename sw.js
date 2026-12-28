@@ -2,7 +2,21 @@
 // sw.js — Service Worker для ChatD (PWA)
 // ============================================================
 
+<<<<<<< HEAD
 const CACHE_NAME = 'chatd-v1.9.0-dev';
+=======
+const APP_VERSION = 'v1.5.1';
+
+// Метка времени сборки
+const d = new Date();
+const timeStamp = d.getFullYear() + '.' +
+  String(d.getMonth() + 1).padStart(2, '0') + '.' +
+  String(d.getDate()).padStart(2, '0') + '_' +
+  String(d.getHours()).padStart(2, '0') + '-' +
+  String(d.getMinutes()).padStart(2, '0');
+
+const CACHE_NAME = `chatd-${APP_VERSION}-${timeStamp}`;
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
 
 const CORE_ASSETS = [
   './',

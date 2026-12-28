@@ -49,6 +49,11 @@ function renderMessages(){
   }
   Navigation.reset();
   updateScrollBtn();
+<<<<<<< HEAD
+=======
+  lazyHighlightAllIn($messages);
+  initExpandButtons();
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
 }
 
 // Добавляем только недостающие сообщения, сохраняя DOM текущего ответа.
@@ -71,11 +76,31 @@ function prependMessages(start){
     };
     frag.append(more);
   }
+<<<<<<< HEAD
   for(let i=start; i<end; ++i){
     const m = chat.messages[i];
     appendMessageElToFrag(frag, m.role, m.content, m.files, m.fileContents, m, i);
   }
   $messages.prepend(frag);
+=======
+
+  toRender.forEach((m, i) => {
+    const realIdx = startFrom + i;
+    appendMessageElToFrag(frag, m.role, m.content, m.files, m.fileContents, m, realIdx);
+  });
+
+  const prevScrollHeight = $messages.scrollHeight;
+
+  $messages.innerHTML = '';
+  $messages.appendChild(frag);
+  lazyHighlightAllIn($messages);
+
+  requestAnimationFrame(() => {
+    const newH = $messages.scrollHeight;
+    $messages.scrollTop = newH - prevScrollHeight;
+  });
+  updateScrollBtn();
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
   initExpandButtons();
 }
 
@@ -123,6 +148,7 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
           '</svg>' +
           '<span class="file-chip-name"></span>';
         chip.querySelector('.file-chip-name').textContent = f.name || 'image';
+<<<<<<< HEAD
         const img=new Image();
         img.src=f.dataUrl; img.alt=''; img.loading='lazy';
         chip.querySelector('svg').replaceWith(img);
@@ -130,6 +156,12 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
         filesBox.appendChild(chip);
 
       } else if(f.text){
+=======
+        chip.onclick = () => openImg(f.dataUrl);
+        filesBox.appendChild(chip);
+
+      } else if(f.text && fileContents){
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
         // Текстовый файл — тот же чип + раскрытие по клику
         const chip = document.createElement('button');
         chip.type = 'button';
@@ -144,7 +176,11 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
         chip.querySelector('.file-chip-name').textContent = f.name || 'файл';
 
         // Раскрытие содержимого под чипом
+<<<<<<< HEAD
         const det = document.createElement('div');
+=======
+        const det = document.createElement('details');
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
         det.className = 'file-block';
         det.style.display = 'none';
         const pre = document.createElement('pre');
@@ -155,8 +191,11 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
           const open = det.style.display !== 'none';
           det.style.display = open ? 'none' : 'block';
           chip.classList.toggle('open', !open);
+<<<<<<< HEAD
           initExpandButtons();
           if(!open && !bubble.classList.contains('expanded')) bubble.parentNode.querySelector('.expand-btn')?.click();
+=======
+>>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
         };
 
         filesBox.appendChild(chip);
