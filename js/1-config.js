@@ -17,7 +17,9 @@ const DEFAULT_CONFIG = {
   ctxTrimFiles: true,
   ctxDropImages: false,
   ctxShowUsage: true,
-  // активный провайдер (deepseek | openrouter | ollama) — задаётся в настройках
+  // дефолт температуры (использует 10-composer)
+  temperature: 0.7,
+  // активный провайдер (deepseek | ollama) — задаётся в настройках
   provider: 'deepseek'
 };
 
@@ -91,6 +93,8 @@ const PROVIDERS = {
   }
 };
 
+const NO_VISION_MODELS = MODELS.filter(m => !m.vision).map(m => m.id);
+
 // ============================================================
 // Поиск модели по id (с нормализацией)
 // ============================================================
@@ -117,6 +121,12 @@ function getActiveProvider(){
     return CONFIG.provider;
   }
   return 'deepseek';
+}
+
+function setActiveProvider(provider){
+  if(!PROVIDERS[provider]) return;
+  CONFIG.provider = provider;
+  try { saveConfig(CONFIG); } catch(_){}
 }
 
 // ============================================================
@@ -170,6 +180,12 @@ function localModelList(){
   return list;
 }
 
+// Удобные «прайс-хелперы»
+const DEFAULTS = {
+  temperature: 0.7,
+  prices: DEFAULT_CONFIG.prices
+};
+
 // ============================================================
 // LocalStorage config
 // ============================================================
@@ -181,7 +197,8 @@ function loadConfig(){
   const base = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
   if(saved && typeof saved === 'object'){
     for(const k of ['apiUrl','models','prices','ctxMode','ctxDepth',
-                    'ctxTrimFiles','ctxDropImages','ctxShowUsage','provider']){
+                    'ctxTrimFiles','ctxDropImages','ctxShowUsage',
+                    'temperature','provider']){
       if(saved[k] !== undefined) base[k] = saved[k];
     }
   }
@@ -201,6 +218,7 @@ function saveConfig(cfg){
       ctxMode: cfg.ctxMode, ctxDepth: cfg.ctxDepth,
       ctxTrimFiles: cfg.ctxTrimFiles, ctxDropImages: cfg.ctxDropImages,
       ctxShowUsage: cfg.ctxShowUsage,
+      temperature: cfg.temperature,
       provider: cfg.provider
     }));
   } catch(_){}

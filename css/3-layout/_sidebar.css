@@ -1,5 +1,5 @@
 /* ============================================================
-   _sidebar.css — #sidebar, .sb-btn, .bulk-bar,
+   _sidebar.css — #sidebar, .sb-btn, .sb-icon-btn, .bulk-bar,
                    #chatList, .sb-footer, .folder-status
    Вынесено из 3-layout.css. Стили не менялись.
    ============================================================ */
@@ -98,8 +98,25 @@
   align-items: stretch;
   gap: var(--sp-2);
 }
-/* «Новый чат» растягивается на всю ширину блока */
+/* «Новый чат» растягивается, шестерёнка — фиксированная квадратная */
 #sidebar .top .sb-btn{ flex: 1 1 auto; min-width: 0; }
+.sb-icon-btn{
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  align-self: stretch;
+  padding: 0;
+  background: var(--bg-elev);
+  color: var(--text-dim);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-btn);
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.sb-icon-btn:hover{ background: var(--bg-elev-2); color: var(--text); }
+.sb-icon-btn svg{ width: 18px; height: 18px; }
 
 /* --- Кнопка «Новый чат» — единственное объявление --- */
 /* --- Кнопка «Новый чат» — стиль DeepSeek --- */

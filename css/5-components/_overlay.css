@@ -1,5 +1,6 @@
 /* ============================================================
-   _overlay.css — #toast, [data-tip], .img-modal, .close-img
+   _overlay.css — #toast, [data-tip], #imgPreview, #sidebarOverlay,
+                   user-msg file chips, .img-modal, .close-img
    Вынесено из 5-components.css. Стили не менялись.
    ============================================================ */
 
@@ -52,6 +53,56 @@
 }
 @media (hover: none){
   [data-tip]:hover::after{ display: none; }
+}
+
+/* ============================================================
+   IMAGE PREVIEW (полноэкранный просмотр)
+   ============================================================ */
+#imgPreview{
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+  cursor: zoom-out;
+  padding: var(--sp-5);
+}
+#imgPreview.show{ display: flex; }
+#imgPreview img{
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--r-btn);
+  box-shadow: var(--shadow);
+  object-fit: contain;
+}
+
+/* ============================================================
+   SIDEBAR OVERLAY (мобила)
+   ============================================================ */
+#sidebarOverlay{
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-sidebar);
+  display: none;
+  z-index: calc(var(--z-sidebar) - 1);
+}
+#sidebarOverlay.show{ display: block; }
+
+/* ============================================================
+   USER MESSAGE FILE CHIPS
+   ============================================================ */
+.msg.user-msg .bubble .msg-files .attach-chip{
+  background: rgba(255,255,255,.2);
+  color: #fff;
+}
+.msg.user-msg .bubble .msg-files .attach-chip .rm{
+  color: rgba(255,255,255,.85);
+}
+.msg.user-msg .bubble .msg-files .attach-chip .rm:hover{
+  color: #fff;
+  background: var(--danger);
 }
 
 /* ============================================================

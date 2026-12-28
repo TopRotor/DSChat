@@ -1,0 +1,63 @@
+/* ============================================================
+   _aliases.css — .modal-content, .modal-btns, .sb-menu*
+   Алиасы старых классов (на случай, если JS ещё ищет).
+   Вынесено из 5-components.css. Стили не менялись.
+   ============================================================ */
+
+/* ============================================================
+   АЛИАСЫ СТАРЫХ КЛАССОВ (на случай, если JS ещё ищет)
+   ============================================================ */
+.modal-content{
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: var(--sp-5);
+  max-width: 520px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+}
+.modal-btns{
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+}
+.modal-btns button{
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-btn);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+}
+.modal-btns button.primary{
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.modal-btns button.danger{
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+.sb-menu{
+  position: absolute;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: var(--sp-1);
+  min-width: 180px;
+  z-index: var(--z-menu);
+  display: none;
+}
+.sb-menu.show{ display: block; }
+.sb-menu-divider{
+  height: 1px;
+  background: var(--border-strong);
+  margin: var(--sp-1) 0;
+}

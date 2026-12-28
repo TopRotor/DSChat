@@ -112,7 +112,6 @@ async function send(){
   return runCompletion(chat,msg,bubble,payload,settings);
 }
 
-<<<<<<< HEAD
 async function runCompletion(chat,msg,bubble,messages,settings){
   const controller=new AbortController();
   controller.signal.addEventListener('abort',()=>{
@@ -145,41 +144,6 @@ async function runCompletion(chat,msg,bubble,messages,settings){
     content.innerHTML=renderMarkdownSafe(msg.content);
     showReasoning(bubble,msg);
     if(autoScroll) scrollToBottomStable();
-=======
-  // Автозаголовок: переименовывает чат, только если он ещё «Новый чат».
-  // (updateChatTitle из 7-chats-core.js до этого нигде не вызывался.)
-if (typeof updateChatTitle === 'function' && chat.title === 'Новый чат') {
-  updateChatTitle(chat.id, text);
-}
-
-  // Обнуляем composer и рисуем user-пузырь
-  pendingFiles = [];
-  $inp.value = '';
-  autoResizeTextarea();
-  renderAttachPreview();
-  updateSendBtn();
-
-  appendMessageEl('user', userMsg.content, userMsg.files, userMsg.fileContents, true);
-
-  // ─────────────────────────────────────────
-  // 2) Проверка «нет зрения у модели»
-  // ─────────────────────────────────────────
-  const hasImage = userMsg.files.some(f => f.mime && f.mime.startsWith('image/'));
-  const model    = MODELS.find(m => m.id === chat.model)
-                || { id: chat.model, name: chat.model, vision: null };
-
-  if(hasImage && !isVisionModelLocal(chat.model)){
-    const warnMsg = {
-      role: 'assistant',
-      content: `⚠️ Модель **${model.name}** не видит изображения. Выберите vision-модель.`,
-      status: 'done',
-      ts: Date.now()
-    };
-    chat.messages.push(warnMsg);
-    appendMessageEl('assistant', warnMsg.content, null, null, false);
-    saveState();
-    return;
->>>>>>> d067ccc9ca8864110023ec9f0ab778e1e31b2ee8
   }
   function persist(){
     saveTimer=null;

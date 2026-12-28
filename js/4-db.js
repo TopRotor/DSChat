@@ -57,6 +57,16 @@ async function dbDeleteChat(id){
   });
 }
 
+async function dbClearChats(){
+  const db = await openDb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE_CHATS, 'readwrite');
+    tx.objectStore(STORE_CHATS).clear();
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
 /* ----- meta ----- */
 async function dbGetMeta(key, fallback){
   const db = await openDb();

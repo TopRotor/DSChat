@@ -36,6 +36,15 @@ function updateSendBtn(){
   }
 }
 
+function updateComposerHint(){
+  const hint = document.getElementById('composerHint');
+  if(!hint) return;
+  const chat = state.chats.find(c => c.id === state.activeId);
+  if(!chat){ hint.textContent = ''; return; }
+  const model = (MODELS.find(m => m.id === chat.model) || MODELS[0]);
+  hint.textContent = model ? model.name : chat.model;
+}
+
 /* ────────────────────────────────────────────
    СТОП СТРИМИНГА
    ──────────────────────────────────────────── */

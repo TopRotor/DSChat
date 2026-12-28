@@ -65,7 +65,8 @@
 }
 
 /* Кнопка меню «⋯» видна всегда (как на мобиле) — по ней открываются
-   «переименовать / удалить / закрепить». */
+   «переименовать / удалить / закрепить». Скрываем только в режиме
+   массового выбора (см. #sidebar.bulk-mode ниже). */
 .chat-item .ci-more{ opacity: .7; }
 .chat-item:hover .ci-more,
 .chat-item.active .ci-more{ opacity: 1; }
@@ -120,6 +121,9 @@
   border-width: 0 2px 2px 0;
   transform: translateY(-1px) rotate(45deg);
 }
+/* В режиме выбора прячем меню-три-точки у элемента */
+#sidebar.bulk-mode .chat-item .ci-more{ display: none; }
+
 /* Бейдж источника (DS) */
 .chat-item .source-badge{
   /* Скрываем оригинальный текст (DeepSeek) */

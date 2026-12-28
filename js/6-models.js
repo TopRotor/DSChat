@@ -1,4 +1,5 @@
 function getModelsList(){return MODELS.map(m=>m.id);}
+function getModelObjects(){return MODELS;}
 
 function initModels(selected){
   const chat=getActiveChat();

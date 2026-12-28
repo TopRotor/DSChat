@@ -269,6 +269,24 @@ function reloadPreview(){
   setTimeout(() => { frame.srcdoc = html; }, 50);
 }
 
+/* Инициализация переключателя JS в превью — один раз */
+function initPreviewJsToggle(){
+  const cb = $('allowJs');
+  const frame = $('previewFrame');
+  if(!cb || !frame) return;
+  if(cb._bound) return;
+  cb._bound = true;
+
+  cb.addEventListener('change', () => {
+    if(cb.checked){
+      frame.setAttribute('sandbox', 'allow-scripts');
+    } else {
+      frame.setAttribute('sandbox', '');
+    }
+    reloadPreview();
+  });
+}
+
 // ============================================================
 // КОНТЕКСТ
 // ============================================================
@@ -411,4 +429,15 @@ function saveContext(){
     if(msg && msg.status!=='streaming') appendMsgMeta(bubble,msg);
   });
   closeContext();
+}
+
+// ============================================================
+// ИНИЦИАЛИЗАЦИЯ (вызывается из 14-init.js)
+// ============================================================
+function initModals(){
+  // #allowJs — один раз
+  initPreviewJsToggle();
+
+  // Делегирование для контекста — один раз
+  bindCtxLive();
 }

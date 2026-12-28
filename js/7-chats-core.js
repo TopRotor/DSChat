@@ -37,6 +37,12 @@ function saveState(){
   dbSetMeta('activeId', state.activeId || '').catch(e => console.warn('saveState meta:', e));
 }
 
+// ← НОВОЕ: массовое сохранение (импорт, replace и т.п.)
+async function saveAllChats(){
+  for(const c of state.chats) await dbPutChat(c);
+  await dbSetMeta('activeId', state.activeId || '');
+}
+
 // ← НОВОЕ: точечное сохранение конкретного чата (для mutation-хелперов)
 function saveChat(chat){
   if(!chat) return;
