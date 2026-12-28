@@ -26,163 +26,200 @@ function closeSbMenu(){
 // ============================================================
 // НАСТРОЙКИ
 // ============================================================
-function openSettings(){
-  const urlEl   = $('cfgUrl');
-  const keyEl   = $('cfgKey');
-  const modEl   = $('cfgModels');
-  const priceEl = $('cfgPrices');
-  const presetEl= $('cfgPreset');
-  const modal   = $('settingsModal');
-  if(!modal) return;
-
-  // Активный пресет: сначала CONFIG.provider, потом fallback по URL текущего чата
-  const _activeChat = (typeof getActiveChat === 'function') ? getActiveChat() : null;
-  const _curUrl = (typeof getEndpoint === 'function') ? (getEndpoint(_activeChat) || '') : '';
-
-  let presetKey = '';
-  if(typeof getActiveProvider === 'function'){
-    const ap = getActiveProvider();
-    if(PRESETS[ap]) presetKey = ap;
-  }
-  if(!presetKey && _curUrl){
-    for(const [k, p] of Object.entries(PRESETS)){
-      if(p.url && _curUrl.startsWith(p.url)){ presetKey = k; break; }
-    }
-  }
-
-  // Заполняем поля из пресета (или из CONFIG, если пресет не определён)
-  if(presetEl) presetEl.value = presetKey;
-
-  const p = PRESETS[presetKey];
-  if(urlEl) urlEl.value = p ? p.url : _curUrl;
-  if(keyEl){
-   keyEl.value = presetKey ? (CONFIG['apiKey_' + presetKey] || CONFIG.apiKey || '') : (CONFIG.apiKey || '');
-
-    keyEl.style.display = (p && p.needsKey === false) ? 'none' : '';
-  }
-  const keyLabel = document.querySelector('label[for="cfgKey"]');
-  if(keyLabel) keyLabel.style.display = (p && p.needsKey === false) ? 'none' : '';
-
-  // Витрина cfgModels — только для выбранного пресета
-  if(modEl){
-    if(p && !p.dynamicModels){
-      modEl.value = (p.models || []).join(', ');
-    } else if(p && p.dynamicModels){
-      modEl.value = 'Загрузка моделей…';
-      (async () => {
-        modEl.disabled = true;
-        try {
-          const list = await fetchModels(p.url, '');
-          modEl.value = list.length ? list.map(m => m.id).join(', ') : '(не удалось получить)';
-        } catch(_){
-          modEl.value = '(не удалось получить)';
-        }
-        modEl.disabled = false;
-      })();
-    } else {
-      modEl.value = '';
-    }
-  }
-
-  // Цены
-  const priceParts = [];
-  if(CONFIG.prices){
-    for(const [model, pr] of Object.entries(CONFIG.prices)){
-      if(pr && (pr.in != null || pr.out != null || pr.prompt != null || pr.completion != null)){
-        const pin  = (pr.in  != null ? pr.in  : (pr.prompt     || 0));
-        const pout = (pr.out != null ? pr.out : (pr.completion || 0));
-        priceParts.push(model + ':' + pin + ':' + pout);
-      }
-    }
-  }
-  if(priceEl) priceEl.value = priceParts.join(', ');
-
-  modal.classList.add('show');
-
-  if(typeof renderBalanceBox === 'function') renderBalanceBox();
-  if(typeof renderStats      === 'function') renderStats();
-  if(CONFIG.apiKey && typeof refreshBalance === 'function') refreshBalance();
+let selectedCloud=DEFAULT_MODEL_ID;
+function settingsTab(name){
+  $$('#settingsForm [data-page]').forEach(n=>n.hidden=n.dataset.page!==name);
+  $$('#settingsForm [data-tab]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.tab===name)));
+  document.querySelector('.setting-scroll').scrollTop=0;
 }
-
+function settingsState(){
+  const provider=$('cfgPreset').value, cloud=provider==='deepseek', free=provider==='openrouter';
+  const backup=free && $('cfgFallback').value!=='off';
+  document.querySelector('[data-tab=backup]').hidden=!free;
+  $('dsConnect').hidden=$('pricePanel').hidden=!cloud && !backup;
+  $('dsConnectTitle').textContent=cloud?'DeepSeek API':'Резерв · DeepSeek API';
+  $('freeConnect').hidden=!free;
+  $('localConnect').hidden=cloud || free;
+  $('keyHelp').hidden=!cloud && !free;
+  $('cloudModels').hidden=!cloud;
+  $('freeModels').hidden=!free;
+  $('localModels').hidden=provider!=='ollama';
+  $$('#cloudModels button').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.model===selectedCloud)));
+  $('providerInfo').textContent=cloud?'Обе модели поддерживают размышления. Контекст до 1 млн токенов.':
+    free?($('cfgFreeModel').value===FREE_MODEL_ID?'Автовыбор может использовать любую совместимую бесплатную модель. ':'')+
+      'Запрос и вложения получат OpenRouter и выбранный провайдер.':
+    'Для локального запуска задайте адрес сервера и список моделей в «Подключениях».';
+  $('generation').hidden=!cloud && !backup;
+  $('tempRow').hidden=!cloud || $('cfgEffort').value!=='off';
+  $('detailRow').hidden=!backup && (!cloud || selectedCloud!==DEFAULT_MODEL_ID);
+  $('effortHelp').textContent=free?'Эти параметры относятся к резервному DeepSeek.':
+    ({off:'Ответ без отдельного этапа размышлений.',low:'Короткие размышления для простых вопросов.',high:'Подходит для анализа документов и кода.',max:'Больше времени и токенов для сложных задач.'})[$('cfgEffort').value];
+  $('backupFields').hidden=$('cfgFallback').value==='off';
+}
+function freeOptions(id,available){
+  const models=MODELS.filter(m=>m.provider==='openrouter' && (!available || m.id===id ||
+    m.id===FREE_MODEL_ID || available.some(row=>row.id===m.id)));
+  $('cfgFreeModel').replaceChildren(...models.map(m=>new Option(m.id===FREE_MODEL_ID?'Автовыбор · OpenRouter Free':
+      m.name+(m.vision?' · с фото':' · текст'),m.id)));
+  $('cfgFreeModel').value=models.some(m=>m.id===id)?id:FREE_MODEL_ID;
+}
+function localOptions(id){
+  const ids=$('cfgModels').value.split(',').map(s=>s.trim()).filter(Boolean);
+  if(!ids.length && findModel(id)?.provider==='ollama') ids.push(id);
+  $('cfgLocal').replaceChildren(...ids.map(s=>new Option(s,s)));
+  if(!ids.length) $('cfgLocal').add(new Option('Задайте модели в «Подключениях»',''));
+  $('cfgLocal').disabled=!ids.length;
+  if(ids.includes(id)) $('cfgLocal').value=id;
+}
+function openSettings(tab){
+  const chat=getActiveChat();
+  if(!chat) return;
+  $('cfgPreset').value=getProviderFor(chat);
+  selectedCloud=chat.model===PRO_MODEL_ID?PRO_MODEL_ID:DEFAULT_MODEL_ID;
+  $('cfgUrl').value=getEndpoint(DEFAULT_MODEL_ID);
+  $('cfgKey').value=getApiKey(DEFAULT_MODEL_ID);
+  $('openWallet').disabled=false;
+  renderBalanceBox();
+  $('cfgFreeKey').value=getApiKey(FREE_MODEL_ID);
+  $('cfgLocalUrl').value=getEndpoint('llava:latest');
+  $('cfgModels').value=CONFIG.ollamaModels.join(', ');
+  localOptions(chat.model);
+  freeOptions(chat.model);
+  $('discoverInfo').textContent='Наличие моделей зависит от текущего каталога OpenRouter.';
+  $('cfgTemp').value=chat.temperature ?? 0.7;
+  $('cfgEffort').value=chat.effort || 'off';
+  $('cfgTokens').value=chat.maxTokens || '';
+  $('cfgReason').checked=chat.showReason!==false;
+  $('cfgDefault').checked=false;
+  $('moreGeneration').open=false;
+  $('dsAddress').open=false;
+  $('pricePanel').open=false;
+  $('cfgDetail').value=chat.detail||'auto';
+  $('cfgFallback').value=CONFIG.fallback;
+  $('cfgBackupModel').value=CONFIG.backupModel;
+  $('cfgPrices').value=Object.entries(CONFIG.prices).map(([m,p])=>m+':'+(p.in??p.prompt??0)+':'+(p.out??p.completion??0)).join(', ');
+  $('settingsError').hidden=true;
+  settingsTab(typeof tab==='string'?tab:'model');
+  settingsState();
+  $('settingsModal').classList.add('show');
+  document.querySelector('.setting-tabs [aria-pressed=true]').focus();
+}
 function closeSettings(){
-  const modal = $('settingsModal');
-  if(modal) modal.classList.remove('show');
+  $('settingsModal').classList.remove('show');
+  $('cfgKey').value=$('cfgFreeKey').value='';
+}
+function settingsError(text,tab){
+  settingsTab(tab);
+  $('settingsError').hidden=false;
+  $('settingsError').textContent=text;
+}
+async function saveSettings(e){
+  e.preventDefault();
+  const provider=$('cfgPreset').value;
+  const model=provider==='ollama'?$('cfgLocal').value:provider==='deepseek'?selectedCloud:$('cfgFreeModel').value;
+  const ids=$('cfgModels').value.split(',').map(s=>s.trim()).filter(Boolean);
+  if(provider==='ollama' && (!model || (ids.length && !ids.includes(model)))){
+    return settingsError('Загрузите список моделей или введите их названия через запятую.','keys');
+  }
+  if(ids.some(id=>isFreeDeepSeek(id) || MODELS.some(m=>m.id===id && m.provider!=='ollama'))){
+    return settingsError('Укажите локальное имя с тегом, отличное от облачной модели.','keys');
+  }
+  const addr=$('cfgUrl').value.trim().replace(/\/+$/,''), local=$('cfgLocalUrl').value.trim().replace(/\/+$/,'');
+  try{
+    for(const url of [addr,local]){
+      const u=new URL(url);
+      if(!['http:','https:'].includes(u.protocol) || u.username || u.password || u.search || u.hash) throw Error();
+    }
+  } catch { return settingsError('Проверьте адреса DeepSeek и Ollama.','keys'); }
+  const key=cleanApiKey($('cfgKey').value), freeKey=cleanApiKey($('cfgFreeKey').value);
+  if(key && key===freeKey) return settingsError('Для OpenRouter и DeepSeek нужны разные ключи.','keys');
+  const fallback=provider!=='openrouter' && (!key || !freeKey)?'off':$('cfgFallback').value;
+  if(fallback!=='off' && (!key || !freeKey)) return settingsError('Для платного резерва укажите оба ключа.','keys');
+  if(key && new URL(addr).origin!==new URL(getEndpoint(DEFAULT_MODEL_ID)).origin &&
+     !confirm('Использовать ключ DeepSeek и отправлять запросы на '+addr+'?')) return;
+  const prefs={model,effort:$('cfgEffort').value,showReason:$('cfgReason').checked,
+    maxTokens:$('cfgTokens').value===''?null:Number($('cfgTokens').value),detail:$('cfgDetail').value,
+    temperature:$('cfgTemp').value===''?0.7:Number($('cfgTemp').value)};
+  if(provider==='deepseek' && prefs.effort==='off' && (prefs.temperature<0 || prefs.temperature>2 || $('cfgTemp').validity.badInput)){
+    return settingsError('Укажите температуру от 0 до 2.','model');
+  }
+  if($('cfgTokens').validity.badInput || prefs.maxTokens!==null && (!Number.isInteger(prefs.maxTokens) || prefs.maxTokens<1 || prefs.maxTokens>384000)){
+    return settingsError('Лимит ответа должен быть от 1 до 384 000 токенов.','model');
+  }
+  const chat=getActiveChat();
+  const applyDefault=$('cfgDefault').checked;
+  const prices=parsePricesText($('cfgPrices').value);
+  const btn=$('settingsForm').querySelector('.primary');
+  btn.disabled=true;
+  try {
+    const newAccount=key!==getApiKey(DEFAULT_MODEL_ID) || addr!==getEndpoint(DEFAULT_MODEL_ID);
+    await saveConnections({apiKey:key,apiKey_deepseek:key,apiKey_openrouter:freeKey,
+      baseUrl_deepseek:addr,baseUrl_ollama:local,fallback,backupModel:$('cfgBackupModel').value,
+      provider:applyDefault?provider:getActiveProvider()});
+    if(newAccount) resetBalance();
+    CONFIG.ollamaModels=ids;
+    CONFIG.ollamaKnown=[...new Set([...CONFIG.ollamaKnown,...ids])];
+    registerOllamaModels(ids);
+    CONFIG.prices={...CONFIG.prices,...prices};
+    if(applyDefault) CONFIG.defaults={...prefs};
+    saveConfig(CONFIG);
+    Object.assign(chat,prefs);
+    await dbPutChat(chat);
+    initModels(chat.model);
+    closeSettings();
+    if(key && provider!=='ollama' && !balanceState.busy) refreshBalance();
+  } catch {settingsError('Не удалось сохранить настройки в браузере.','keys');}
+  finally {btn.disabled=false;}
+}
+function bindSettings(){
+  $('settingsForm').noValidate=true;
+  $('settingsForm').onsubmit=saveSettings;
+  $('discoverFree').onclick=async()=>{
+    const btn=$('discoverFree'), label=$('discoverInfo');
+    btn.disabled=true;
+    label.textContent='Проверяю каталог…';
+    try {
+      const models=await discoverFreeModels();
+      freeOptions($('cfgFreeModel').value,models);
+      label.textContent=models.length?'Доступно моделей DeepSeek — '+models.length+'. Выберите модель в списке.':
+        'Бесплатных DeepSeek в каталоге сейчас нет. Автовыбор может использовать другие модели.';
+      settingsState();
+    } catch { label.textContent='Не удалось проверить каталог. Проверьте соединение и повторите попытку.'; }
+    finally {btn.disabled=false;}
+  };
+  $('cfgPreset').onchange=()=>{
+    $('cfgDefault').checked=$('cfgPreset').value!==getProviderFor(getActiveChat());
+    $('settingsError').hidden=true;
+    settingsState();
+  };
+  $('cfgKey').oninput=()=>{
+    const same=cleanApiKey($('cfgKey').value)===getApiKey(DEFAULT_MODEL_ID);
+    $('openWallet').disabled=!same;
+    if(same) renderBalanceBox();
+    else {
+      $('grantInfo').hidden=false;
+      $('grantInfo').textContent='После сохранения чат обновит баланс для нового ключа.';
+    }
+  };
+  $('cfgFreeModel').onchange=$('cfgFallback').onchange=$('cfgEffort').onchange=settingsState;
+  $('cfgModels').oninput=()=>localOptions($('cfgModels').value.trim()?$('cfgLocal').value:'');
+  for(const b of $$('.setting-tabs button')) b.onclick=()=>settingsTab(b.dataset.tab);
+  for(const b of $$('#cloudModels button')) b.onclick=()=>{selectedCloud=b.dataset.model;settingsState();};
+  $('loadModels').onclick=async()=>{
+    const addr=$('cfgLocalUrl').value.trim(), btn=$('loadModels');
+    btn.disabled=true;
+    const list=await fetchModels(addr,'');
+    btn.disabled=false;
+    if(addr!==$('cfgLocalUrl').value.trim()) return;
+    if(!list.length) return settingsError('Список не загружен. Проверьте адрес или введите модели вручную.','keys');
+    $('settingsError').hidden=true;
+    $('cfgModels').value=list.map(m=>m.id).join(', ');
+    localOptions($('cfgLocal').value);
+  };
+  document.addEventListener('keydown',e=>{if(e.key==='Escape' && $('settingsModal').classList.contains('show')) closeSettings();});
 }
 
-async function saveSettings(){
-  const presetKey = cfgPreset ? cfgPreset.value : '';
-  const url       = cfgUrl ? cfgUrl.value.trim() : '';
-  const key       = cfgKey ? cfgKey.value.trim() : '';
 
-  // 1. Сохраняем ключ/URL для выбранного пресета
-  if(presetKey){
-    await saveApiKey(key, url, presetKey);
-  } else {
-    if(key) CONFIG.apiKey = key;
-    if(url) CONFIG.baseUrl_deepseek = url;
-    // Без пресета ключ/URL раньше жили только в памяти и терялись при F5
-    if(typeof dbSetMeta === 'function'){
-      try{
-        if(url) await dbSetMeta('baseUrl_deepseek', url);
-        if(key) await dbSetMeta('apiKey_deepseek', key);
-      }catch(_){}
-    }
-  }
-
-  // 2. Витрина cfgModels — не трогаем пользовательский ввод, но обновляем
-  //    если пресет выбран и у него фиксированный список моделей
-  if(cfgModels && presetKey && PRESETS[presetKey]){
-    const p = PRESETS[presetKey];
-    if(!p.dynamicModels){
-      cfgModels.value = (p.models || []).join(', ');
-    }
-    // для dynamicModels оставляем то, что уже загружено в openSettings
-  }
-
-  // 2.5 Цены моделей: формат "model:in:out, model2:in:out".
-  //     Раньше поле cfgPrices не читалось и не сохранялось вовсе,
-  //     а getPriceFor искал ключи prompt/completion — стоимость всегда была 0.
-  const priceEl = $('cfgPrices');
-  if(priceEl && typeof parsePricesText === 'function'){
-    const parsed = parsePricesText(priceEl.value);
-    if(Object.keys(parsed).length){
-      CONFIG.prices = Object.assign({}, CONFIG.prices, parsed);
-      if(typeof saveConfig === 'function') saveConfig(CONFIG);
-    }
-  }
-
-  // 3. Перерисовываем выпадашку в композере.
-  //    Передаём null → initModels сам возьмёт первую модель активного провайдера,
-  //    а не старую chat.model (иначе после смены пресета останется чужой model).
-  if(typeof initModels === 'function'){
-    initModels(null);
-  }
-
-  // 4. Если модель текущего чата больше не входит в активный провайдер —
-  //    переключаем чат на первую доступную модель
-  const _chat = (typeof getActiveChat === 'function') ? getActiveChat() : null;
-  if(_chat && typeof getAvailableModels === 'function'){
-    const avail = getAvailableModels(_chat);
-    const stillOk = avail.some(m =>
-      (typeof normalizeModelId === 'function')
-        ? normalizeModelId(m.id) === normalizeModelId(_chat.model)
-        : m.id === _chat.model
-    );
-    if(!stillOk && avail.length){
-      _chat.model = avail[0].id;
-      if(typeof saveState === 'function') saveState();
-      const ms = $('modelSelect');
-      if(ms) ms.value = avail[0].id;
-    }
-  }
-
-  closeSettings();
-}
-
-
-// ============================================================
-// МОДАЛКА ИЗОБРАЖЕНИЯ
-// ============================================================
 function openImg(src){
   const pic   = $('imgModalPic');
   const modal = $('imgModal');
@@ -230,24 +267,6 @@ function reloadPreview(){
   const html = frame.srcdoc;
   frame.srcdoc = '';
   setTimeout(() => { frame.srcdoc = html; }, 50);
-}
-
-/* Инициализация переключателя JS в превью — один раз */
-function initPreviewJsToggle(){
-  const cb = $('allowJs');
-  const frame = $('previewFrame');
-  if(!cb || !frame) return;
-  if(cb._bound) return;
-  cb._bound = true;
-
-  cb.addEventListener('change', () => {
-    if(cb.checked){
-      frame.setAttribute('sandbox', 'allow-scripts');
-    } else {
-      frame.setAttribute('sandbox', '');
-    }
-    reloadPreview();
-  });
 }
 
 // ============================================================
@@ -341,35 +360,20 @@ function updateCtxStats(chat){
   const el = document.getElementById('ctxStats');
   if(!el || !chat) return;
 
-  const ctxMsgs = (typeof buildContextMessages === 'function')
-    ? buildContextMessages(chat)
-    : [];
+  const ctxMsgs = buildContextMessages(chat);
+  el.textContent = ctxMsgs.length + ' из ' + chat.messages.length;
 
-  el.textContent = `${ctxMsgs.length} из ${chat.messages.length}`;
 }
 
 function updateCtxEstimate(chat){
   const el = document.getElementById('ctxEstimate');
   if(!el || !chat) return;
 
-  const ctxMsgs = (typeof buildContextMessages === 'function')
-    ? buildContextMessages(chat)
-    : [];
+  const payload = buildPayload(chat);
+  const chars=payload.reduce((total,m)=>total+messageText(m.content).length,0);
+  const extra=payload[0]?.role==='system' ? ' · с общими записями' : '';
+  el.textContent = payload.length+' сообщ. · ≈ '+fmtNum(Math.ceil(chars/3))+' токенов текста'+extra;
 
-  if(!ctxMsgs.length){
-    el.textContent = 'ничего (пусто)';
-    return;
-  }
-
-  let chars = 0;
-  ctxMsgs.forEach(m => {
-    chars += (m.content || '').length;
-    if(m.files) m.files.forEach(f => { if(f.text) chars += f.text.length; });
-  });
-  const tokens = Math.round(chars / 4);
-
-  // ⚠️ БЕЗ "📤 Будет отправлено:" — этот префикс уже в HTML
-  el.textContent = `${ctxMsgs.length} сообщ. · ~${tokens.toLocaleString('ru-RU')} токенов · ${chars.toLocaleString('ru-RU')} символов`;
 }
 
 // ============================================================
@@ -400,16 +404,11 @@ function saveContext(){
   if(typeof updateContextBtn === 'function') updateContextBtn();
   if(typeof updateHeader     === 'function') updateHeader();
 
+  $messages.querySelectorAll('.ai-msg').forEach(node=>{
+    const msg=chat.messages[Number(node.dataset.idx)];
+    const bubble=node.querySelector('.bubble');
+    bubble.querySelector('.msg-meta')?.remove();
+    if(msg && msg.status!=='streaming') appendMsgMeta(bubble,msg);
+  });
   closeContext();
-}
-
-// ============================================================
-// ИНИЦИАЛИЗАЦИЯ (вызывается из 14-init.js)
-// ============================================================
-function initModals(){
-  // #allowJs — один раз
-  initPreviewJsToggle();
-
-  // Делегирование для контекста — один раз
-  bindCtxLive();
 }

@@ -6,19 +6,16 @@
 function convertDeepSeekSession(session){
   const msgs = [];
   (session.messages || []).forEach(m => {
-    if(m.status === 'INCOMPLETE') return;
-    const role = (m.role || '').toLowerCase();
+    if(!m) return;
+    const role = String(m.role || '').toLowerCase();
     if(role !== 'user' && role !== 'assistant') return;
-    let text = '';
-    (m.fragments || []).forEach(f => {
-      if(f.type === 'REQUEST' || f.type === 'RESPONSE'){
-        text += (f.content || '');
-      }
-    });
+    const fragments=Array.isArray(m.fragments)?m.fragments:[];
+    const text=fragments.filter(f=>f?.type===(role==='user'?'REQUEST':'RESPONSE'))
+      .map(f=>messageText(f.content)).join('') || messageText(m.content);
     if(!text.trim()) return;
     msgs.push({
       role: role, content: text, files: [], fileContents: [],
-      status: 'done',
+      status: m.status==='INCOMPLETE'?'stopped':'done',
       timestamp: m.inserted_at ? Date.parse(m.inserted_at) : undefined
     });
   });
@@ -88,15 +85,17 @@ async function importDeepSeekZip(file){
       const path = chatFiles[i];
       try {
         const text = await zip.file(path).async('text');
-        const session = JSON.parse(text);
-        if(!session || !Array.isArray(session.messages)) continue;
-        const chat = convertDeepSeekSession(session);
-        if(!chat) continue;
-        if(indexMap[session.id]){
-          if(indexMap[session.id].title) chat.title = indexMap[session.id].title;
-          chat.pinned = !!indexMap[session.id].pinned;
+        const data = JSON.parse(text);
+        for(const session of Array.isArray(data)?data:[data]){
+          if(!Array.isArray(session?.messages)) continue;
+          const chat=convertDeepSeekSession(session);
+          if(!chat) continue;
+          if(indexMap[session.id]){
+            if(indexMap[session.id].title) chat.title=String(indexMap[session.id].title);
+            chat.pinned=!!indexMap[session.id].pinned;
+          }
+          imported.push(chat);
         }
-        imported.push(chat);
       } catch(e){
         errors.push({ path, error: e.message });
         console.warn('Ошибка в', path, ':', e);
@@ -129,7 +128,7 @@ async function importDeepSeekZip(file){
     if(!state.activeId) state.activeId = newChats[0].id;
     await dbSetMeta('activeId', state.activeId || '');
 
-    renderChatList(); renderMessages(); updateHeader(); updateContextBtn();
+    renderChatList();
 
     const summary = '✅ Импорт DeepSeek:\n\n' +
       '  Новых: ' + newChats.length + '\n' +
@@ -152,7 +151,7 @@ async function importDeepSeekSingleJson(file){
     const imported = [];
 
     for(const item of items){
-      if(!item.messages) continue;
+      if(!Array.isArray(item?.messages)) continue;
       const chat = convertDeepSeekSession(item);
       if(chat) imported.push(chat);
     }
@@ -183,7 +182,7 @@ async function importDeepSeekSingleJson(file){
     if(!state.activeId) state.activeId = newChats[0].id;
     await dbSetMeta('activeId', state.activeId || '');
 
-    renderChatList(); renderMessages(); updateHeader(); updateContextBtn();
+    renderChatList();
     alert('✅ Импортировано: ' + newChats.length +
           '\nПропущено (уже были): ' + skipped);
 

@@ -6,7 +6,7 @@
 const CONFIG = loadConfig();
 
 // --- состояние (единый объект) ---
-const state = { chats: [], activeId: null, loaded: false };
+const state = { chats: [], projects: [], activeId: null, loaded: false };
 window.state = state;
 
 // --- флаги и рабочие переменные ---

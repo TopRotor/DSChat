@@ -24,10 +24,6 @@ function uid(){
 }
 
 // --- Числа ---
-function fmtMoney(n){
-  if(!isFinite(n)) return '—';
-  return '$' + Number(n).toFixed(2);
-}
 function fmtNum(n){
   if(!isFinite(n)) return '—';
   return Number(n).toLocaleString('ru-RU');
@@ -37,19 +33,6 @@ function fmtBytes(b){
   const u = ['B','KB','MB','GB'];
   let i = 0; while(b >= 1024 && i < u.length-1){ b/=1024; i++; }
   return b.toFixed(b < 10 && i > 0 ? 1 : 0) + ' ' + u[i];
-}
-
-// --- Функции ---
-function debounce(fn, ms){
-  let t; return function(...a){ clearTimeout(t); t = setTimeout(()=>fn.apply(this,a), ms); };
-}
-function throttle(fn, ms){
-  let last = 0, t;
-  return function(...a){
-    const now = Date.now();
-    if(now - last >= ms){ last = now; fn.apply(this,a); }
-    else { clearTimeout(t); t = setTimeout(()=>{ last=Date.now(); fn.apply(this,a); }, ms-(now-last)); }
-  };
 }
 
 // --- Токены (очень грубая оценка, но стабильная) ---

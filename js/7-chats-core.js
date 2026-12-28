@@ -37,12 +37,6 @@ function saveState(){
   dbSetMeta('activeId', state.activeId || '').catch(e => console.warn('saveState meta:', e));
 }
 
-// ← НОВОЕ: массовое сохранение (импорт, replace и т.п.)
-async function saveAllChats(){
-  for(const c of state.chats) await dbPutChat(c);
-  await dbSetMeta('activeId', state.activeId || '');
-}
-
 // ← НОВОЕ: точечное сохранение конкретного чата (для mutation-хелперов)
 function saveChat(chat){
   if(!chat) return;
@@ -57,10 +51,12 @@ function saveChat(chat){
   }
 }
 
-function createChat(render){
+function createChat(render, projectId = null){
+  if(isStreaming) stopStreaming();
+  if(selectMode) toggleSelectMode(false);
   if(render === undefined) render = true;
   const chat = {
-    id: uid(), title: 'Новый чат', model: DEFAULT_MODEL_ID,
+    id: uid(), title: 'Новый чат', projectId, ...CONFIG.defaults,
     messages: [], createdAt: Date.now(), pinned: false, source: 'local',
     context: { mode: 'normal', depth: 6, trimFiles: true, dropImages: true, showUsage: true }
   };
@@ -71,12 +67,14 @@ function createChat(render){
 }
 
 async function deleteChat(id){
+  const active = id===state.activeId;
+  if(active && isStreaming) stopStreaming();
   const removedId = id;
   // 1) Удаляем из хранилища ДО обновления UI — чтобы после reload не resurrect'илось
   try {
     await dbDeleteChat(removedId);
   } catch(e){
-    console.warn('deleteChat:', e);
+    return toast('Не удалось удалить чат', 'error');
   }
   // 2) Чистим рабочие наборы состояния
   selectedChatIds.delete(removedId);
@@ -93,7 +91,8 @@ async function deleteChat(id){
   } else {
     saveState();
   }
-  renderChatList(); renderMessages(); updateHeader();
+  renderChatList();
+  if(active){ renderMessages(); updateHeader(); }
   updateBulkBar();
 }
 
@@ -149,26 +148,39 @@ function closeBulkDelete(){
 
 async function confirmBulkDelete(){
   if(!bulkDeleteIds || !bulkDeleteIds.size){ closeBulkDelete(); return; }
+  const active=bulkDeleteIds.has(state.activeId);
+  if(active && isStreaming) stopStreaming();
   const ids = Array.from(bulkDeleteIds);
   // await удаления из IndexedDB ДО обновления state/UI (иначе reload resurrect'ит)
-  await Promise.all(ids.map(id => dbDeleteChat(id).catch(e => console.warn(e))));
+  try {
+    const db=await openDb();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE_CHATS,'readwrite');
+      tx.oncomplete=resolve;
+      tx.onabort=()=>reject(tx.error);
+      for(const id of ids) tx.objectStore(STORE_CHATS).delete(id);
+    });
+  } catch(e){ return toast('Не удалось удалить чаты','error'); }
   for(const id of ids){
     selectedChatIds.delete(id);
     if(typeof dirtyChatIds !== 'undefined' && dirtyChatIds) dirtyChatIds.delete(id);
   }
-  state.chats = state.chats.filter(c => !bulkDeleteIds.has(c.id));
+  state.chats = state.chats.filter(c => !ids.includes(c.id));
   if(!state.chats.find(c => c.id === state.activeId)){
     state.activeId = state.chats[0] ? state.chats[0].id : null;
     if(!state.activeId) createChat(false);
   }
-  autoScroll = true;                 // ← FIX: чтобы новый чат был внизу
   saveState();
-  renderChatList(); renderMessages(); updateHeader();
+  if(active){ renderMessages(); updateHeader(); }
   closeBulkDelete();
   toggleSelectMode(false);
 }
 
 function switchChat(id){
+  if(id===state.activeId){
+    if(innerWidth<=700) applySidebarState(false);
+    return;
+  }
   // Если идёт стриминг — сначала останавливаем, потом переключаем
   if(isStreaming && typeof stopStreaming === 'function'){
     stopStreaming();
@@ -189,23 +201,15 @@ function switchChat(id){
     $sidebar.classList.add('hidden');
     document.body.classList.remove('sidebar-open');
   }
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      $messages.scrollTop = $messages.scrollHeight;
-      autoScroll = true;
-      updateScrollBtn();
-    });
-  });
+
 }
 
 function updateChatTitle(id, source){
   const chat = state.chats.find(c => c.id === id);
   if(!chat) return;
-  // Обновляем только если: (а) это ещё дефолтный заголовок
-  // ИЛИ (б) source явно передан и чат активен (переименование по новому сообщению)
   if(chat.title !== 'Новый чат' && !source) return;
 
-  const t = (source || 'Чат').replace(/\s+/g,' ').trim();
+  const t = (source || 'Чат').replace(/(\*\*|__|`)(.+?)\1/g,'$2').replace(/\s+/g,' ').trim();
   const newTitle = t.slice(0, 40) + (t.length > 40 ? '…' : '');
   if(chat.title === newTitle) return;   // нечего сохранять
 
@@ -218,23 +222,33 @@ function updateChatTitle(id, source){
 // ← loadState из IndexedDB, async
 async function loadState(){
   try {
+    state.projects = Projects.normalize(await dbGetMeta('projects', []));
     const chats = await dbGetAllChats();
     state.chats = chats
       .filter(c => c && typeof c.id === 'string' && Array.isArray(c.messages))
-      .map(c => withCtx(c))
+      .map(c => {
+        if(!Projects.forChat(c)) c.projectId = null;
+        c.messages = normalizeMessages(c.messages);
+        return withCtx(normalizeChatModel(c));
+      })
       .sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
 
     const activeId = await dbGetMeta('activeId', '');
     if(activeId && state.chats.some(c => c.id === activeId)){
       state.activeId = activeId;
     }
-  } catch(e){ console.warn('loadState:', e); }
+  } catch(e){
+    console.warn('loadState:', e);
+    toast('Не удалось прочитать IndexedDB. Изменения могут не сохраниться.', 'error');
+  }
 
-  if(!state.chats.length) createChat(false);
+  const firstRun=!state.chats.length;
+  if(firstRun) createChat(false);
   if(!state.activeId || !state.chats.find(c => c.id === state.activeId)){
     state.activeId = state.chats[0].id;
   }
-  state.loaded = true;               // ← FIX: signal init complete
+  state.loaded = true;
+  if(firstRun) saveState();
 }
 
 // ============================================================

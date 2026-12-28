@@ -15,7 +15,7 @@ function updateSendBtn(){
 
   const hasText  = $inp.value.trim().length > 0;
   const hasFiles = pendingFiles.length > 0;
-  const canSend  = hasText || hasFiles;
+  const canSend  = (hasText || hasFiles) && !loadingFiles && (!pendingFiles.some(f=>f.dataUrl) || isVisionModelLocal(getActiveChat()?.model));
 
   if(isStreaming){
     $sendBtn.style.display = 'none';
@@ -36,15 +36,6 @@ function updateSendBtn(){
   }
 }
 
-function updateComposerHint(){
-  const hint = document.getElementById('composerHint');
-  if(!hint) return;
-  const chat = state.chats.find(c => c.id === state.activeId);
-  if(!chat){ hint.textContent = ''; return; }
-  const model = (MODELS.find(m => m.id === chat.model) || MODELS[0]);
-  hint.textContent = model ? model.name : chat.model;
-}
-
 /* ────────────────────────────────────────────
    СТОП СТРИМИНГА
    ──────────────────────────────────────────── */
@@ -56,12 +47,3 @@ function stopStreaming(){
   updateSendBtn();
 }
 
-// Клик по «Стоп»
-(function(){
-  const $stopBtn = document.getElementById('stopBtn');
-  if($stopBtn){
-    $stopBtn.addEventListener('click', stopStreaming);
-  }
-})();
-
-console.log('[10c-composer-ui] ok');

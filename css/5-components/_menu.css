@@ -48,7 +48,6 @@
 .chat-ctx-menu button svg{ width: 14px; height: 14px; flex-shrink: 0; }
 
 .ctx-menu .sep,
-.ctx-menu .sb-menu-divider,
 .chat-ctx-menu .sep{
   height: 1px;
   background: var(--border-strong);

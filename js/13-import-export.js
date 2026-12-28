@@ -6,8 +6,9 @@
 // ---------- ЭКСПОРТ ВСЕХ ----------
 function exportChats(){
   const payload = {
-        version: 2, exportedAt: new Date().toISOString(),
+        version: 3, exportedAt: new Date().toISOString(),
     config: { defaultModel: DEFAULT_MODEL_ID, models: getModelsList() },
+    projects: state.projects.map(ProjectSources.portable),
     chats: state.chats,
     activeId: state.activeId
   };
@@ -27,9 +28,11 @@ function exportSelectedChats(){
     return;
   }
   const chats = state.chats.filter(c => selectedChatIds.has(c.id));
+  if(chats.some(c=>c.projectId) && !confirm('В экспорт также войдут отмеченные файлы и все общие записи связанных проектов, включая выключенные. Продолжить?')) return;
   const payload = {
-        version: 2, exportedAt: new Date().toISOString(),
+        version: 3, exportedAt: new Date().toISOString(),
     config: { defaultModel: DEFAULT_MODEL_ID, models: getModelsList() },
+    projects: state.projects.filter(p => chats.some(c=>c.projectId===p.id)).map(ProjectSources.portable),
     chats: chats,
     activeId: chats[0] ? chats[0].id : null,
     partial: true
@@ -51,18 +54,23 @@ function importChats(file){
       const parsed = JSON.parse(e.target.result);
       if(!parsed.chats || !Array.isArray(parsed.chats)) throw new Error('Нет поля chats');
       const clean = parsed.chats
-        .filter(c => c && typeof c.id === 'string' && Array.isArray(c.messages))
+        .filter(c => c && typeof c.id === 'string' && c.id && Array.isArray(c.messages))
         .map(c => ({
           id: c.id,
           title: typeof c.title === 'string' ? c.title : 'Импортированный чат',
 
-          model: typeof c.model === 'string' ? c.model : DEFAULT_MODEL_ID,
-          messages: c.messages.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string'),
+          model: typeof c.model === 'string' && c.model ? c.model : DEFAULT_MODEL_ID,
+          projectId: c.projectId || null,
+          effort:c.effort, maxTokens:c.maxTokens, temperature:c.temperature,
+          showReason:c.showReason!==false, detail:c.detail,
+          messages: normalizeMessages(c.messages),
+          updatedAt: c.updatedAt,
           createdAt: c.createdAt || Date.now(),
           pinned: !!c.pinned,
-          source: c.source || 'local',
-          context: c.context || { mode:'normal', depth:6, trimFiles:true, dropImages:true, showUsage:true }
+          source: typeof c.source==='string' ? c.source : 'local',
+          context: c.context && typeof c.context==='object' ? c.context : { mode:'normal', depth:6, trimFiles:true, dropImages:true, showUsage:true }
         }));
+      clean.forEach(normalizeChatModel);
       if(!clean.length) throw new Error('Нет валидных чатов');
 
       const existingIds = new Set(state.chats.map(c => c.id));
@@ -83,7 +91,7 @@ function importChats(file){
           '  by-title — по имени: копия (2), (3)…\n' +
           '  merge    — дубликаты заменить\n' +
           '  copy     — все как копии\n' +
-          '  replace  — заменить всё\n' +
+          '  replace  — заменить ВСЕ чаты и проекты\n' +
           '  (Пусто — отмена)',
           'ask'
         );
@@ -95,7 +103,7 @@ function importChats(file){
       }
 
       const result = await applyImport(clean, parsed, mode);
-      await saveAllChats();
+
       renderChatList(); renderMessages(); updateHeader(); updateContextBtn();
 
       const msg = '✅ Импорт (' + mode + '):\n' +
@@ -113,135 +121,64 @@ function importChats(file){
 }
 
 async function applyImport(clean, parsed, mode){
-  let added = 0, replaced = 0, skipped = 0;
-
-  if(mode === 'replace'){
-    await dbClearChats();
-    state.chats = clean;
-    state.activeId = parsed.activeId || (clean[0] && clean[0].id);
-    added = clean.length;
-    return { added, replaced, skipped };
+  if(isStreaming) throw new Error('Сначала завершите генерацию ответа');
+  let added=0,replaced=0,skipped=0;
+  const replace=mode==='replace';
+  const chats=replace?[]:state.chats.slice();
+  const projects=replace?[]:state.projects.slice();
+  const ids=new Map();
+  // Разные версии одной папки не смешиваем. Локальные чаты не должны
+  // получить правила из чужой копии с совпадающим идентификатором.
+  for(const p of Projects.normalize(parsed.projects)){
+    const old=projects.find(x=>x.id===p.id);
+    if(old && mode!=='copy' && JSON.stringify(ProjectSources.portable(old))===JSON.stringify(ProjectSources.portable(p))){
+      ids.set(p.id,p.id);
+      continue;
+    }
+    const id=old || mode==='copy' ? uid() : p.id;
+    ids.set(p.id,id);
+    let name=p.name, i=2;
+    while(projects.some(x=>x.name===name)) name=`${p.name} (${i++})`;
+    projects.push({...p,id,name});
   }
-
-  if(mode === 'ask'){
-    const byId = new Map(state.chats.map(c => [c.id, c]));
-    const byTitle = new Map(state.chats.map(c => [c.title, c]));
-    for(const imp of clean){
-      const sameId = byId.get(imp.id);
-      const sameTitle = byTitle.get(imp.title);
-
-      if(sameId){
-        const overwrite = confirm(
-          'Чат с id «' + imp.id + '» уже есть.\n\n' +
-          'Существующий: «' + sameId.title + '»\n' +
-          'Импортируемый: «' + imp.title + '»\n\n' +
-          'Перезаписать? (Отмена — пропустить)'
-        );
-        if(overwrite){
-          const idx = state.chats.findIndex(c => c.id === imp.id);
-          if(idx !== -1) state.chats[idx] = imp;
-          await dbPutChat(imp);
-          replaced++;
-        } else skipped++;
-        continue;
+  let activeId=replace?parsed.activeId:state.activeId;
+  for(const item of clean){
+    const chat={...item,projectId:ids.get(item.projectId) || null};
+    const byId=chats.findIndex(c=>c.id===chat.id);
+    const byTitle=chats.findIndex(c=>c.title===chat.title);
+    let overwrite=-1, copy=mode==='copy';
+    if(mode==='ask' && byId>=0){
+      if(!confirm(`Перезаписать чат «${chats[byId].title}» данными «${chat.title}»?`)){ skipped++; continue; }
+      overwrite=byId;
+    } else if(mode==='ask' && byTitle>=0){
+      const choice=prompt(`Чат «${chat.title}» уже есть.\n1 — заменить\n2 — добавить копию\n3 — пропустить`,'2');
+      if(choice==='1') overwrite=byTitle;
+      else if(choice==='2') copy=true;
+      else { skipped++; continue; }
+    } else if(mode==='merge' && byId>=0) overwrite=byId;
+    else if(mode==='by-title' && (byId>=0 || byTitle>=0)) copy=true;
+    else if(!copy && byId>=0){ skipped++; continue; }
+    if(overwrite>=0){
+      if(activeId===chats[overwrite].id) activeId=chat.id;
+      chats[overwrite]=chat; replaced++;
+    } else {
+      if(copy){
+        chat.id=uid();
+        let k=2;
+        while(chats.some(c=>c.title===chat.title)) chat.title=`${item.title} (${k++})`;
       }
-
-      if(sameTitle){
-        const choice = prompt(
-          'Чат с именем «' + imp.title + '» уже есть (другой id).\n\n' +
-          '1 — перезаписать\n' +
-          '2 — добавить копию (2)\n' +
-          '3 — пропустить\n\n' +
-          'Введите 1/2/3:',
-          '2'
-        );
-        if(choice === '1'){
-          const idx = state.chats.findIndex(c => c.id === sameTitle.id);
-          if(idx !== -1) state.chats[idx] = imp;
-          await dbDeleteChat(sameTitle.id);
-          await dbPutChat(imp);
-          replaced++;
-        } else if(choice === '2'){
-          const newId = uid();
-          const copy = JSON.parse(JSON.stringify(imp));
-          copy.id = newId;
-          let n = 2, title = imp.title + ' (' + n + ')';
-          while(byTitle.has(title)){ n++; title = imp.title + ' (' + n + ')'; }
-          copy.title = title;
-          state.chats.unshift(copy);
-          await dbPutChat(copy);
-          byTitle.set(title, copy);
-          added++;
-        } else skipped++;
-        continue;
-      }
-
-      state.chats.unshift(imp);
-      await dbPutChat(imp);
-      byId.set(imp.id, imp);
-      byTitle.set(imp.title, imp);
-      added++;
-    }
-  } else if(mode === 'by-title'){
-    const byTitle = new Map(state.chats.map(c => [c.title, c]));
-    for(const imp of clean){
-      if(!byTitle.has(imp.title)){
-        state.chats.unshift(imp);
-        await dbPutChat(imp);
-        byTitle.set(imp.title, imp);
-        added++;
-      } else {
-        const newId = uid();
-        const copy = JSON.parse(JSON.stringify(imp));
-        copy.id = newId;
-        let n = 2, title = imp.title + ' (' + n + ')';
-        while(byTitle.has(title)){ n++; title = imp.title + ' (' + n + ')'; }
-        copy.title = title;
-        state.chats.unshift(copy);
-        await dbPutChat(copy);
-        byTitle.set(title, copy);
-        added++;
-      }
-    }
-  } else {
-    const idMap = new Map(state.chats.map(c => [c.id, c]));
-    for(const imp of clean){
-      if(!idMap.has(imp.id)){
-        state.chats.unshift(imp);
-        await dbPutChat(imp);
-        idMap.set(imp.id, imp);
-        added++;
-      } else {
-        if(mode === 'add'){ skipped++; }
-        else if(mode === 'merge'){
-          const idx = state.chats.findIndex(c => c.id === imp.id);
-          if(idx !== -1) state.chats[idx] = imp;
-          await dbPutChat(imp);
-          replaced++;
-        } else if(mode === 'copy'){
-          const newId = uid();
-          const copy = JSON.parse(JSON.stringify(imp));
-          copy.id = newId;
-          copy.title = (imp.title || 'Чат') + ' (копия)';
-          copy.pinned = false;
-          state.chats.unshift(copy);
-          await dbPutChat(copy);
-          added++;
-        }
-      }
+      chats.unshift(chat); added++;
     }
   }
-
-  if(!state.activeId || !state.chats.find(c => c.id === state.activeId)){
-    state.activeId = state.chats[0] ? state.chats[0].id : null;
-  }
-  return { added, replaced, skipped };
+  if(!chats.some(c=>c.id===activeId)) activeId=chats[0]?.id;
+  await dbWriteWorkspace(chats,projects,activeId,true);
+  if(selectMode) toggleSelectMode(false);
+  if(replace){ chatDrafts.clear(); composerId=null; }
+  Object.assign(state,{chats,projects,activeId});
+  return {added,replaced,skipped};
 }
 
-// ---------- МИГРАЦИЯ ИЗ LOCALSTORAGE (безопасная версия) ----------
-// Старая версия приложения хранила чаты в localStorage под ключом chatd_storage.
-// Новая версия — в IndexedDB. Эта функция копирует данные, если они есть.
-// Если ключа нет — молча выходит. Никогда не бросает исключения (try/catch внутри).
+
 async function migrateFromLocalStorage(){
   const LEGACY_KEY = 'chatd_storage';
   try {
@@ -260,6 +197,7 @@ async function migrateFromLocalStorage(){
       if(!c || !c.id) continue;
       const chat = {
         id: c.id,
+        title: c.title || 'Импортированный чат',
         model: c.model || (typeof getModelsList === 'function' ? getModelsList()[0] : ''),
         messages: Array.isArray(c.messages) ? c.messages : [],
         createdAt: c.createdAt || Date.now(),

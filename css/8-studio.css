@@ -1,0 +1,249 @@
+/* DSChat. Основная палитра и логотип наследуются из исходных стилей. */
+:root[data-theme=light] {--surface:#fff;--bubble-ink:#fff;--link:#3756dc}
+:root[data-theme=dark] {--surface:var(--bg-elev);--bubble-ink:#fff;--link:#96acff}
+:root[data-theme] {--w-sidebar:266px;--max-msg:868px;--r-btn:10px}
+button,input,select,textarea {font-family:inherit}
+button {touch-action:manipulation}
+button .icon,.icon {stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+select option, select optgroup {background:var(--surface);color:var(--text)}
+#header {min-height:62px;padding-inline:20px;gap:14px}
+.header-center {align-items:flex-start}
+#header .header-btn,#toggleSidebar {color:var(--text-dim);width:36px;height:36px}
+#header .header-btn .icon {width:19px;height:19px}
+#chatTitle {font-size:15px;font-weight:600;letter-spacing:-.25px}
+#balanceBox{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:transparent;border-color:var(--border);padding:7px 10px}
+#projectBadge {padding:0 2px;color:var(--accent)}
+#sidebar .top {padding:6px 15px 15px}
+.sb-btn,#sendBtn:enabled,#stopBtn,.modal-actions button.primary {background:var(--accent);border-color:var(--accent);color:white}
+.sb-btn:hover,#sendBtn:enabled:hover,.modal-actions button.primary:hover {background:var(--accent-hover)}
+.sb-btn {height:42px;box-shadow:0 2px 6px #0000000c;gap:8px;font-weight:550}
+#chatList {padding:0 9px 16px}
+.projects-heading,.chat-section-header {font-size:11px;text-transform:uppercase;letter-spacing:.075em;font-weight:650;color:var(--text-mute)}
+.project-head {margin-top:5px}
+.project-head button:first-child {font-size:14px;min-height:36px}
+.project-children {border-left:1px solid var(--border-strong);margin-left:15px}
+.project-children .project-notes {font-size:13px;gap:9px}
+.chat-section {margin-top:14px}
+.chat-item {border-radius:10px;min-height:37px;margin:2px 1px;padding:8px 10px;font-size:13.5px}
+.chat-item.active {background:var(--accent-10);color:var(--link);font-weight:550}
+.chat-item .ci-pin:not(:hover),.chat-item .ci-copy {display:none}
+.chat-item.pinned .ci-pin:not(:hover) {display:inline-flex}
+.chat-item .ci-name {padding-left:3px}
+.date-divider {text-transform:none;letter-spacing:0;font-size:12px;padding:12px 12px 6px;opacity:1;color:var(--text-mute);font-weight:400}
+.date-divider .dd-line {display:none}
+.sb-footer {padding:7px}
+.sb-footer .folder-status {font-size:12px}
+.sb-footer .folder-status .dot {background:var(--accent)}
+.chat-ctx-menu,.sb-footer .ctx-menu {background:var(--surface);padding:6px;border-radius:14px}
+.chat-ctx-menu button,.sb-footer .ctx-menu button {border-radius:9px;padding:10px 12px}
+/* Новый чат */
+.fresh #timeline {align-items:flex-end}
+.fresh #messages {flex:1;max-height:100%;padding:0}
+.empty-state {min-height:0;gap:0;padding:24px 12px 28px}
+.hello {display:flex;align-items:center;gap:14px}
+.hello img {border-radius:13px}
+.empty-state h2 {font-size:clamp(25px,2.4vw,32px);line-height:1.2;letter-spacing:-.03em;font-weight:600}
+.empty-state p:empty {display:none}
+.empty-state p {font-size:15px;line-height:1.45;color:var(--text-dim);margin:12px 0 0;max-width:90%;overflow-wrap:anywhere}
+#main.fresh::after {content:"";flex:.93 1 0;min-height:0}
+#starters {display:none}
+.fresh #starters {display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+#starters button,.quiet-action {display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--surface);color:var(--text-dim);border:1px solid var(--border);border-radius:12px;padding:10px 15px;font-size:13px}
+#starters button:hover,.quiet-action:hover {background:var(--accent-10);border-color:var(--accent-20)}
+#starters svg {color:var(--accent)}
+#composer {padding:10px 22px max(16px,env(safe-area-inset-bottom));max-width:var(--max-msg)}
+.fresh #composer {max-width:790px;padding-top:0}
+.composer-container {background:var(--surface);padding:11px 12px 12px;border:1px solid var(--border-strong);border-radius:22px;box-shadow:var(--shadow-sm);gap:8px}
+.composer-container:focus-within {border-color:color-mix(in srgb,var(--accent) 60%,var(--border));box-shadow:0 5px 25px #4d6bfe10}
+#inp {padding:6px 8px;min-height:46px;max-height:min(190px,29dvh)}
+.fresh #inp {min-height:65px}
+.composer-toolbar {gap:8px;padding:0}
+#attachBtn {border:none!important;color:var(--text-dim)!important}
+#attachBtn:hover {background:var(--bg-elev)!important}
+#attachBtn svg {width:20px;height:20px}
+.composer-toolbar>.model-wrap,.effort-wrap {height:34px;background:transparent;border:1px solid var(--border-strong);border-radius:18px;padding:0;min-width:0}
+.effort-wrap {display:flex;align-items:center;padding:0 0 0 9px;color:var(--text-dim)}
+.effort-wrap.on {background:var(--accent-10);color:var(--accent)}
+.composer-toolbar>.model-wrap #modelSelect,#effortSelect {
+  padding:0 22px 0 10px;background-color:transparent;border:0;border-radius:10px;
+  font-size:13px;text-overflow:ellipsis;cursor:pointer;appearance:none;color:var(--text);font-weight:500;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23748c92' stroke-width='1.8'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-position:right 5px center;background-size:14px;background-repeat:no-repeat;min-width:0;max-width:176px;height:34px
+}
+#effortSelect {color:inherit;padding-left:4px;max-width:122px}
+#sendBtn,#stopBtn {width:36px;height:36px}
+#sendBtn:disabled {background:var(--bg-elev-2);color:var(--text-mute)}
+#contextBtn {margin-right:5px}
+#ctxBadge {background:var(--accent-15);color:var(--accent)}
+#routeHint {text-align:center;min-height:15px;font-size:12px;color:var(--text-mute);margin:9px 0 0}
+#routeHint button,#fileNotice button {font:inherit;color:var(--link);background:none;border:none;cursor:pointer;padding:0}
+#fileNotice {font-size:13px;padding:5px 10px;color:var(--text-dim)}
+#routeHint button:hover,#fileNotice button:hover {text-decoration:underline}
+#attachPreview.show {display:flex;gap:7px;overflow:auto;max-height:125px;flex-wrap:wrap;margin:0}
+.attach-chip {border:1px solid var(--border);padding:6px;border-radius:12px;background:var(--bg-elev);max-width:min(100%,244px)}
+.attach-chip img,.attach-chip-icon {height:39px;width:39px;object-fit:cover;border-radius:8px;cursor:pointer}
+.attach-chip-icon {background:var(--accent-10);color:var(--accent)}
+.file-info {min-width:0;display:grid;gap:4px;flex:1}
+.file-info small {color:var(--text-dim);font-size:11px}
+.attach-chip-name {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attach-chip-rm {background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer}
+.file-chip-img {height:51px;border-radius:12px;padding-left:4px}
+.file-chip-img img {width:42px;height:42px;border-radius:9px;object-fit:cover}
+/* Диалог */
+.msg {margin-bottom:20px}
+.avatar.ai {border-radius:11px;width:30px;height:30px;background:transparent;font-size:11px}
+.msg.user-msg .bubble {background:var(--bg-user);color:var(--bubble-ink);padding:11px 17px;border-radius:18px}
+.msg.user-msg .bubble :is(a,code) {color:inherit}
+.msg.user-msg .bubble::after {background:linear-gradient(transparent,var(--bg-user))}
+.msg.user-msg .bubble .content :is(th,td) {color:var(--text)}
+.reply-origin,.msg-meta {font-size:12px;color:var(--text-mute);margin-top:7px}
+.reply-origin.paid-switch {color:var(--link);font-weight:600}
+.thinking {border-left:2px solid var(--accent-30);padding:4px 12px;margin:0 0 15px;color:var(--text-dim);font-size:14px;line-height:1.55}
+.thinking summary {cursor:pointer;font-weight:500;color:var(--accent)}
+.thinking>div {margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto}
+.msg-status {color:var(--link);padding:4px}
+.bubble .content>:first-child {margin-top:0}
+#findBar,#msgOutline,#railTip {background:var(--surface)}
+#rail button {color:var(--text-mute)}
+#railTicks button[aria-current]::before {background:var(--accent)}
+#scrollDownBtn {right:50%;transform:translateX(50%)}
+#scrollDownBtn:active {transform:translateX(50%) scale(.97)}
+
+/* Настройки */
+.modal,.modal-overlay .modal {background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow)}
+.modal h3 {font-size:19px;letter-spacing:-.4px}
+.modal label,.modal .setting-help {font-size:13px}
+.modal input:not([type=checkbox]),.modal select,.modal textarea {border-radius:10px;font-size:14px;padding:10px 12px}
+.modal input[type=checkbox] {accent-color:var(--accent)}
+.modal-actions button {border-radius:10px;font-size:14px;padding:10px 18px}
+#projectForm .modal-actions {background:var(--surface)}
+#settingsForm {display:flex;flex-direction:column;max-width:584px;max-height:min(90dvh,830px);padding:0;overflow:hidden}
+.panel-top {display:flex;align-items:center;justify-content:space-between;padding:18px 22px 10px}
+.panel-top h3 {margin:0}
+.setting-tabs {display:flex;margin:0 22px;border-bottom:1px solid var(--border);gap:20px}
+.setting-tabs button {font-size:14px;padding:10px 2px;color:var(--text-mute);cursor:pointer;border:0;border-bottom:2px solid transparent;background:none}
+.setting-tabs button[aria-pressed=true] {border-color:var(--link);color:var(--link);font-weight:600}
+.setting-scroll {overflow:auto;padding:6px 22px 20px;scrollbar-width:thin}
+.setting-scroll h4 {margin:14px 0 6px;font-size:15px}
+.setting-scroll label {margin:13px 0 6px;color:var(--text-dim)}
+.setting-scroll .setting-help {font-size:12.5px;line-height:1.55;color:var(--text-mute);margin:7px 0}
+.model-cards,.setting-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.model-cards {margin:12px 0}
+.model-cards button {border:1px solid var(--border-strong);padding:15px 13px;text-align:left;background:transparent;color:var(--text);border-radius:12px;cursor:pointer;position:relative}
+.model-cards b {font-weight:600;font-size:14px}
+.model-cards span {display:block;font-size:12px;color:var(--text-dim);margin-top:5px}
+.model-cards button[aria-pressed=true] {background:var(--accent-10);border-color:var(--link);color:var(--accent)}
+.model-cards button[aria-pressed=true]::after {content:"✓";position:absolute;top:11px;right:13px}
+#settingsForm .pref-check {display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text)}
+.pref-check input {height:16px;width:16px;flex-shrink:0;margin:0}
+#settingsForm .modal-actions {margin:0;padding:14px 22px;border-top:1px solid var(--border)}
+#settingsError,.fallback-notice {background:var(--danger-10);color:var(--danger);padding:11px 22px;font-size:13px;line-height:1.5}
+.fallback-notice {color:var(--text);background:var(--accent-10);border-radius:12px;margin:12px 0;padding:14px}
+.setting-scroll details {padding:12px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text-dim)}
+.setting-scroll summary {cursor:pointer}
+.quiet-action {padding:8px;margin-top:8px}
+@media(max-width:960px){:root[data-theme]{--w-sidebar:240px}}
+@media(max-width:700px){
+  #header{min-height:53px;padding-inline:9px;gap:7px}
+  #chatTitle{font-size:14px}
+  #header .header-btn,#toggleSidebar{width:32px;height:34px}
+  #header .header-btn .icon {width:18px;height:18px}
+  #balanceBox{border:0;font-size:11px;padding:5px 3px}
+  #balanceBox svg{display:none}
+  #sidebar {width:285px}
+  #composer{padding:7px 9px max(11px,env(safe-area-inset-bottom))}
+  .composer-container{padding:8px;gap:5px;border-radius:19px}
+  .composer-toolbar{gap:4px}
+  .composer-toolbar>.model-wrap #modelSelect,#effortSelect{padding:0 14px 0 6px;font-size:12px;max-width:138px;background-position:right 1px center}
+  #effortSelect{padding-left:3px}
+  .effort-wrap{padding-left:6px;max-width:124px}
+  #contextBtn,#attachBtn{width:28px}
+  #sendBtn,#stopBtn{width:33px;height:33px}
+  .fresh #starters{gap:6px;margin-top:16px}
+  #starters button{font-size:12px;gap:5px;padding:9px}
+  .hello img{width:40px;height:40px;border-radius:10px}
+  .empty-state{padding:14px 10px 23px}
+  .empty-state p {font-size:14px}
+  #routeHint{font-size:11px}
+  .setting-tabs{margin:0 15px;gap:16px}
+  .setting-tabs button{font-size:13px}
+  .setting-scroll{padding:6px 15px 15px}
+  .panel-top{padding:14px 15px 6px}
+  .model-cards button{padding:12px 8px}
+  .model-cards b{font-size:13px}
+  .model-cards button[aria-pressed=true]::after{display:none}
+  .setting-pair {grid-template-columns:1fr}
+  .modal input:not([type=checkbox]),.modal select,.modal textarea{font-size:16px}
+  #settingsForm{max-height:92dvh}
+}
+@media(max-width:440px){
+  .effort-wrap svg{display:none}
+  .effort-wrap{padding:0;max-width:103px}
+  .toolbar-spacer{display:none}
+  #contextBtn{margin-left:auto}
+  #starters button{flex-direction:column;justify-content:center;flex:1;min-width:0;padding:10px 4px;line-height:1.35}
+  .fresh #starters{flex-wrap:nowrap}
+  .msg.user-msg .bubble{max-width:94%}
+}
+@media(max-width:365px){
+  #header .header-right{gap:1px}
+  .setting-tabs{gap:10px}
+  .effort-wrap{width:82px}
+  #starters button{font-size:11px}
+}
+@media(max-height:610px){
+  .hello img,.fresh #starters,.empty-state p {display:none}
+  .fresh #inp{min-height:40px}
+  .empty-state h2{font-size:23px}
+  #main.fresh::after{flex:.5}
+}
+@media(max-height:420px){
+  #routeHint{display:none}
+  #composer{padding-block:3px}
+  .composer-container{padding:5px}
+  #attachPreview.show{max-height:57px;flex-wrap:nowrap}
+  .empty-state{padding:0}
+  #inp {max-height:60px}
+}
+/* Баланс и пересчёт валюты */
+#balanceBox .val {display:inline;white-space:nowrap}
+#balanceBox.failed .val,#walletStatus.failed {color:var(--warning)}
+#balanceBox svg{color:var(--text-dim)}
+#wallet {margin:auto;box-sizing:border-box;width:min(410px,94vw);max-height:92dvh;background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:20px;box-shadow:var(--shadow);padding:0}
+#wallet::backdrop {background:var(--overlay);backdrop-filter:blur(4px)}
+#wallet .panel-top {padding-bottom:0}
+#walletTitle {font-size:18px;margin:0}
+.wallet-body {padding:8px 22px 20px;font-size:14px}
+#walletAmount {font-size:28px;display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#walletStatus,#walletRaw,#fxNote {font-size:13px;color:var(--text-dim);margin-top:7px;line-height:1.55;white-space:pre-line}
+#currencySelect {width:100%;margin-top:6px;border-radius:10px;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--border-strong);font-size:15px}
+.wallet-body label {display:block;margin-top:18px}
+.wallet-session {display:flex;justify-content:space-between;gap:8px;margin:18px 0 8px;padding:14px 0;border-block:1px solid var(--border)}
+#wallet .modal-actions {display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#wallet .modal-actions button {cursor:pointer;font-size:13px;padding:10px 12px}
+#openWallet {margin:10px 0 16px}
+#moreGeneration {margin-top:14px}
+#moreGeneration[open] summary {margin-bottom:10px}
+#cfgUrl {margin-top:10px}
+#settingsForm [aria-pressed=true],.thinking summary,.effort-wrap.on,#ctxBadge,#projectBadge,#starters svg {color:var(--link)}
+.avatar.ai img{border-radius:7px}
+#starters button {border-radius:20px}
+#main .composer-toolbar .model-wrap,#main .effort-wrap {border-color:color-mix(in srgb,var(--text) 20%,transparent)}
+#sidebar .top .sb-btn {background:var(--accent-15);color:var(--link);box-shadow:none;border:0;border-radius:13px}
+#sidebar .top .sb-btn:hover{background:var(--accent-20)}
+@media(max-width:700px){
+  #header .header-right{gap:2px}
+  #balanceBox {max-width:112px;overflow:hidden}
+  #balanceVal{overflow:hidden;text-overflow:ellipsis}
+  #header .header-center {overflow:hidden}
+  #chatTitle {max-width:100%}
+}
+@media(max-width:380px){
+  #header {padding-inline:6px;gap:3px}
+  #balanceBox {max-width:92px}
+  #header .header-btn,#toggleSidebar {width:29px}
+  #header .header-right{gap:0}
+}
+#inp::placeholder {color:var(--text-dim);opacity:.85}
+:root[data-theme=dark] :is(.reply-origin,.msg-meta,#routeHint,.chat-section-header,.projects-heading,.date-divider,.folder-status,.setting-help){color:#a1a1aa}
+:root[data-theme=dark] .reply-origin.paid-switch{color:var(--link)}

@@ -1,0 +1,36 @@
+.project-tabs,.source-actions,#folderBar,.source-line {display:flex;align-items:center;gap:8px}
+.project-tabs {border-bottom:1px solid var(--border-strong);margin-top:12px;gap:18px}
+.project-tabs button,#filePane button {border:none;background:none;cursor:pointer;font:inherit;color:var(--text-dim);padding:10px 0;font-size:14px}
+.project-tabs button[aria-pressed=true]{color:var(--link);box-shadow:inset 0 -2px var(--accent)}
+#filePane .project-help {margin:12px 0}
+#filePane .source-actions button{background:var(--bg);border:1px solid var(--border-strong);border-radius:11px;padding:10px 12px;color:var(--text);display:flex;align-items:center;justify-content:center;gap:7px}
+#filePane #pickFolder,#filePane button:hover {color:var(--link);background:var(--accent-10)}
+#filePane button:disabled{opacity:.55}
+.source-caption,#fileStatus,#folderBar,.source-line small,.transfer{font-size:13px;color:var(--text-dim);line-height:1.45}
+.source-caption,#fileStatus {margin:10px 0;overflow-wrap:anywhere}
+#fileStatus:empty{display:none}
+#fileStatus.error {color:var(--warning)}
+#folderBar{border-block:1px solid var(--border-strong);flex-wrap:wrap}
+#folderLabel{flex:1;min-width:100px;overflow-wrap:anywhere;color:var(--text)}
+#folderBar #syncFolder{color:var(--link)}
+#filePane #sourceFilter {margin:0 0 8px}
+#fileRows {max-height:34dvh;overflow:auto;overscroll-behavior:contain}
+.source-line {gap:10px;border-bottom:1px solid var(--border);padding:2px 6px}
+#filePane .source-line label {display:flex;align-items:center;flex:1;gap:10px;min-width:0;margin:0;padding:10px 0;font-size:14px;cursor:pointer;color:var(--text)}
+.source-line span {overflow-wrap:anywhere}
+#filePane .source-line input {width:17px;height:17px;margin:0;flex-shrink:0}
+.source-line small {display:block;font-size:12px}
+#filePane .source-line button {font-size:12px;color:var(--link)}
+#fileRows pre {font:13px/1.5 var(--mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere;max-height:190px;overflow:auto;background:var(--bg);border-radius:10px;padding:12px;margin:4px 0}
+.transfer {margin:14px 0}
+.transfer summary {cursor:pointer;padding:7px 0}
+#projectForm .modal-actions {z-index:2}
+@media(max-width:540px){
+ #filePane .source-actions button,#filePane #folderBar button {font-size:13px;padding:9px 6px}
+ #filePane .source-actions button{flex:1}
+ #filePane #pickFolder {flex:1.55}
+ #folderLabel{flex-basis:100%;margin-top:8px}
+ #folderBar {gap:2px 10px}
+ #projectDialog.modal{padding:16px}
+ #projectForm .modal-actions{bottom:-16px}
+}

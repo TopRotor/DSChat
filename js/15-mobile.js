@@ -34,7 +34,7 @@ function setupMobileUI(){
     }
 
     // FIX: автоскролл — по состоянию ДО resize, без зависимости от autoScroll
-    if(wasAtBottom){
+    if(wasAtBottom && autoScroll){
       $messages.scrollTop = $messages.scrollHeight;
     }
   });
@@ -64,7 +64,7 @@ window.addEventListener('resize', syncSidebarClass);   // ← ДОБАВИТЬ
   document.addEventListener('click', (e) => {
     if(window.innerWidth > 700) return;
     if($sidebar.classList.contains('hidden')) return;
-    if($sidebar.contains(e.target)) return;
+    if($sidebar.contains(e.target) || e.target.closest('dialog,.chat-ctx-menu') || !e.target.isConnected) return;
     if(e.target.closest('#toggleSidebar')) return;
     applySidebarState(false);
   });

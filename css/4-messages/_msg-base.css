@@ -1,7 +1,7 @@
 /* ============================================================
    _msg-base.css — #messages, .msg-wrap, .msg, .msg-body,
                     .avatar, .bubble, .msg-meta
-                    + .empty-state + .typing + .error
+                    + .empty-state
    Вынесено из 4-messages.css. Стили не менялись.
    ============================================================ */
 
@@ -132,19 +132,6 @@
   color: var(--text);
 }
 
-/* Вложения в user-сообщении — светлый вариант */
-.msg.user-msg .bubble .msg-files .attach-chip{
-  background: rgba(255,255,255,.2);
-  color: #fff;
-}
-.msg.user-msg .bubble .attach-chip .rm,
-.msg.user-msg .bubble .attach-chip .preview-btn{
-  color: rgba(255,255,255,.85);
-}
-.msg.user-msg .bubble .attach-chip .rm:hover{
-  color: #fff;
-  background: var(--danger);
-}
 .msg.user-msg .bubble a{
   color: #fff;
   text-decoration: underline;
@@ -188,30 +175,8 @@
 }
 
 /* ============================================================
-   TYPING / ERROR
+   ERROR
    ============================================================ */
-.typing{
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  color: var(--text-mute);
-  font-size: 13px;
-  margin-top: var(--sp-1);
-}
-.typing .dot{
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: bounce 1.2s infinite;
-}
-.typing .dot:nth-child(2){ animation-delay: .15s; }
-.typing .dot:nth-child(3){ animation-delay: .3s; }
-
-@keyframes bounce{
-  0%, 60%, 100%{ transform: translateY(0); opacity: .4; }
-  30%          { transform: translateY(-4px); opacity: 1; }
-}
 
 .error{
   display: inline-block;

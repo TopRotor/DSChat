@@ -4,11 +4,6 @@
    ============================================================ */
 (function () {
   const $list      = document.getElementById('chatList');
-  const $newChat   = document.getElementById('newChat');
-  const $moreBtn   = document.getElementById('moreBtn');
-  const $sbMenu    = document.getElementById('sbMenu');
-  const $sb        = document.getElementById('sidebar');
-  const $toggle    = document.getElementById('toggleSidebar');
 
   if (!$list) return;
 
@@ -39,7 +34,7 @@
           : '';
     return `
       <div class="chat-item${isActive ? ' active' : ''}${isSel ? ' selected' : ''}${pinned ? ' pinned' : ''}"
-           data-id="${chat.id}">
+           data-id="${esc(chat.id)}">
         ${selectMode ? `<span class="sel ${isSel ? 'checked' : ''}" role="checkbox"></span>` : ''}
         <span class="ci-pin" title="${pinned ? 'Открепить' : 'Закрепить'}">
           <svg class="icon icon-sm"><use href="#i-pin"/></svg>
@@ -182,10 +177,12 @@ function chatSectionEl(title, chats, activeId, collapsedKey) {
       return;
     }
     const sortFn = (a, b) => chatTs(b) - chatTs(a);
-    const local    = s.chats.filter(c => (c.source || 'local') === 'local').sort(sortFn);
-    const imported = s.chats.filter(c => (c.source || 'local') !== 'local').sort(sortFn);
+    const loose = s.chats.filter(c => !c.projectId);
+    const local    = loose.filter(c => (c.source || 'local') === 'local').sort(sortFn);
+    const imported = loose.filter(c => (c.source || 'local') !== 'local').sort(sortFn);
 
-    let html = '';
+    let html = Projects.tree(chatItemHTML, sortFn);
+    updateStorageStatus();
     html += chatSectionEl('Мои чаты',        local,    activeId, 'cs.local');
     html += chatSectionEl('Импортированные', imported, activeId, 'cs.imported');
     $list.innerHTML = html;
@@ -308,6 +305,9 @@ function chatSectionEl(title, chats, activeId, collapsedKey) {
         <svg class="icon icon-sm"><use href="#i-pin"/></svg>
         <span>${pinned ? 'Открепить' : 'Закрепить'}</span>
       </button>
+      <button data-act="move">
+        <svg class="icon"><use href="#i-folder"/></svg><span>Переместить в проект</span>
+      </button>
       <button data-act="rename">
         <svg class="icon icon-sm"><use href="#i-pencil"/></svg>
         <span>Переименовать</span>
@@ -324,9 +324,9 @@ function chatSectionEl(title, chats, activeId, collapsedKey) {
     const trigger = e.target.closest('.ci-more');
     const rect = trigger ? trigger.getBoundingClientRect() : { bottom: e.clientY, left: e.clientX };
     menu.style.position = 'fixed';
-    menu.style.top  = (rect.bottom + 4) + 'px';
-    menu.style.left = Math.min(rect.left, window.innerWidth - 200) + 'px';
     document.body.appendChild(menu);
+    menu.style.top = Math.max(4, Math.min(rect.bottom + 4, innerHeight - menu.offsetHeight - 8)) + 'px';
+    menu.style.left = Math.max(4, Math.min(rect.left, innerWidth - menu.offsetWidth - 8)) + 'px';
 
     menu.addEventListener('click', async (ev) => {
       const act = ev.target.closest('button')?.dataset.act;
@@ -335,22 +335,8 @@ function chatSectionEl(title, chats, activeId, collapsedKey) {
       if (act === 'pin')    await pinChat(id);
       if (act === 'rename') await renameChat(id);
       if (act === 'copy')   copyChat(id);
-      if (act === 'delete') {
-                if (typeof openDelete === 'function') openDelete(id);
-        else if (confirm('Удалить чат?')) {
-          const s = getState();
-          if (typeof dbDeleteChat === 'function') {
-            try { await dbDeleteChat(id); } catch (e) { console.warn('deleteChat:', e); }
-          }
-          if (typeof dirtyChatIds !== 'undefined' && dirtyChatIds) dirtyChatIds.delete(id);
-          s.chats = s.chats.filter(c => c.id !== id);
-          if (s.activeId === id) {
-            s.activeId = s.chats[0] ? s.chats[0].id : null;
-            if (typeof dbSetMeta === 'function') dbSetMeta('activeId', s.activeId || '').catch(() => {});
-          }
-          renderChatList();
-        }
-      }
+      if (act === 'move') Projects.move([id]);
+      if (act === 'delete') askDelete(id, chat.title);
     });
   }
 
@@ -364,13 +350,6 @@ function chatSectionEl(title, chats, activeId, collapsedKey) {
       closeChatMenu();
     }
   }, true);
-
-  /* ---------- Кнопка "Новый чат" ---------- */
-  if ($newChat) {
-    $newChat.addEventListener('click', () => {
-      if (typeof newChat === 'function') newChat();
-    });
-  }
 
   /* ---------- Меню "⋯" в футере ----------
      Обработчик #moreBtn и закрытие меню — в 14-init.js (toggleSbMenu/closeSbMenu
@@ -396,6 +375,7 @@ function chatSectionEl(title, chats, activeId, collapsedKey) {
   }
 
   /* ---------- Публичный API ---------- */
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeChatMenu(); closeSbMenu(); } });
   window.renderChatList = renderChatList;
   window.copyChat       = copyChat;
   window.pinChat        = pinChat;

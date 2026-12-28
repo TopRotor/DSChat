@@ -35,6 +35,9 @@
 <link rel="stylesheet" href="./css/4-messages.css">
 <link rel="stylesheet" href="./css/5-components.css">
 <link rel="stylesheet" href="./css/6-responsive.css">
+<link rel="stylesheet" href="./css/7-workspace.css">
+<link rel="stylesheet" href="./css/8-studio.css">
+<link rel="stylesheet" href="./css/9-sources.css">
 
 </head>
 <body>
@@ -43,6 +46,13 @@
      SVG-спрайт иконок
      ============================================================ -->
 <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+
+  <symbol id="i-think" viewBox="0 0 24 24"><path d="M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9H9Zm1 4h4m-2-8V9m-2 1 2 2 2-2"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.7"/><path d="m3 17 4-4 4 4 5-6 5 5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z M13 2v7h7M8 13h8m-8 4h6"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11-9 9a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l9-9"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
@@ -53,7 +63,6 @@
   <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
-  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M5 3h14l-2 10H7L5 3z"/></symbol>
   <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
@@ -61,7 +70,6 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-check-square" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
   <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
@@ -78,7 +86,7 @@
 
   <div class="top">
     <button class="sb-btn" id="newChat" type="button">
-      <span>Новый чат</span>
+      <svg class="icon"><use href="#i-plus"/></svg><span>Новый чат</span>
     </button>
   </div>
 
@@ -87,6 +95,7 @@
     <button type="button" class="cancel" id="bulkCancel" title="Отменить выбор" aria-label="Отменить выбор">
       <svg class="icon icon-sm"><use href="#i-x"/></svg>
     </button>
+    <button type="button" id="bulkMove" title="Переместить в проект" aria-label="Переместить в проект"><svg class="icon"><use href="#i-folder"/></svg></button>
     <button type="button" id="bulkExport" title="Экспорт выбранных" aria-label="Экспорт выбранных">
       <svg class="icon icon-sm"><use href="#i-download"/></svg>
     </button>
@@ -153,30 +162,43 @@
     </div>
 
     <div class="header-center">
+      <button id="projectBadge" hidden title="Открыть общие записи"></button>
       <div id="chatTitle">Новый чат</div>
     </div>
 
     <div class="header-right">
-      <div id="balanceBox" title="Баланс и потрачено за сессию">
+      <button id="balanceBox" aria-keyshortcuts="Alt+ArrowDown" hidden type="button" aria-haspopup="dialog" title="Баланс DeepSeek">
         <svg class="icon icon-sm"><use href="#i-wallet"/></svg>
-        <span class="lbl">Баланс ($/¥):</span>
+        <span class="lbl">Баланс</span>
         <span class="val" id="balanceVal">—</span>
-        <span class="sep">·</span>
-        <span class="val" id="spentVal">0.00</span>
-      </div>
+      </button>
 
+      <button id="findBtn" class="header-btn" title="Поиск в чате (Ctrl+F)" aria-label="Поиск в чате"><svg class="icon icon-lg"><use href="#i-search"/></svg></button>
+      <button id="settingsBtn" class="header-btn" title="Настройки" aria-label="Настройки"><svg class="icon"><use href="#i-settings"/></svg></button>
       <button id="themeBtn" class="header-btn" type="button" aria-label="Тема"></button>
     </div>
   </header>
 
-    <!-- ---------- MESSAGES ---------- -->
+  <div id="findBar" hidden role="search">
+    <input id="findInput" placeholder="Поиск в чате" aria-label="Поиск в чате" autocomplete="off">
+    <output id="findCount" aria-live="polite"></output>
+    <button id="findPrev" title="Назад (Shift+Enter)" aria-label="Предыдущий результат"><svg class="icon up"><use href="#i-chevron"/></svg></button>
+    <button id="findNext" title="Вперёд (Enter)" aria-label="Следующий результат"><svg class="icon"><use href="#i-chevron"/></svg></button>
+    <button id="findClose" title="Закрыть (Esc)" aria-label="Закрыть поиск"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div id="timeline">
+    <nav id="rail" hidden aria-label="Навигация по сообщениям">
+      <button id="msgPrev" title="Предыдущее сообщение (Alt+↑)" aria-label="Предыдущее сообщение"><svg class="icon up"><use href="#i-chevron"/></svg></button>
+      <div id="railTicks"></div>
+      <button id="msgIndex" title="Список сообщений" aria-label="Список сообщений"></button>
+      <button id="msgNext" title="Следующее сообщение (Alt+↓)" aria-label="Следующее сообщение"><svg class="icon"><use href="#i-chevron"/></svg></button>
+    </nav>
+    <div id="railTip" hidden></div>
+    <div id="msgOutline" hidden></div>
   <section id="messages" aria-live="polite">
-    <div class="empty-state">
-      <h2>Чем помочь?</h2>
-      <div>Выбери модель и напиши сообщение</div>
-      <div class="empty-hint">Если моделей нет — открой настройки в поле ввода и вставь API-ключ</div>
-    </div>
+    <div class="empty-state"><h2>Чем помочь?</h2></div>
   </section>
+  </div>
 
   <!-- ---------- COMPOSER ---------- -->
   <div id="composer">
@@ -188,39 +210,34 @@
 
     <div class="composer-container">
       
+      <div id="attachPreview" class="attachments"></div>
+      <div id="fileNotice" hidden role="status"></div>
       <!-- ВЕРХ: Поле ввода -->
-      <textarea id="inp" rows="1" placeholder="Сообщение..." aria-label="Сообщение"></textarea>
+      <textarea id="inp" rows="1" placeholder="Напишите сообщение…" aria-label="Сообщение"></textarea>
 
       <!-- НИЗ: Панель инструментов -->
       <div class="composer-toolbar">
         
-        <!-- ЛЕВАЯ ЧАСТЬ -->
-        <!-- 1. Настройки API (шестерёнка) -->
-        <button id="settingsBtn" class="tool-btn" type="button" title="Настройки API" aria-label="Настройки API">
-          <svg class="icon"><use href="#i-settings"/></svg>
-        </button>
-
-        <!-- 2. Модель -->
+        <button id="attachBtn" class="tool-btn" type="button" title="Прикрепить файл или изображение" aria-label="Прикрепить"><svg class="icon"><use href="#i-clip"/></svg></button>
         <div class="model-wrap">
           <select id="modelSelect" aria-label="Модель"></select>
         </div>
-
+        <div class="effort-wrap" id="effortWrap">
+          <svg class="icon"><use href="#i-think"/></svg>
+          <select id="effortSelect" aria-label="Глубина размышлений" title="Глубина размышлений">
+            <option value="off">Без раздумий</option><option value="low">Низкая</option><option value="high">Высокая</option><option value="max">Максимум</option>
+          </select>
+        </div>
+        <div class="toolbar-spacer"></div>
         <!-- 3. Контекст (слайдеры) -->
         <button id="contextBtn" class="tool-btn ctx-btn" type="button" title="Настройки контекста" aria-label="Настройки контекста">
           <svg class="icon"><use href="#i-sliders"/></svg>
           <span class="ctx-badge" id="ctxBadge">∞</span>
         </button>
 
-        <!-- Пружина, чтобы прижать правую часть -->
-        <div class="toolbar-spacer"></div>
-
-        <!-- ПРАВАЯ ЧАСТЬ -->
-        <!-- 4. Прикрепить файл (плюс) -->
-        <button id="attachBtn" class="tool-btn" type="button" title="Прикрепить файл или изображение" aria-label="Прикрепить">
-          <svg class="icon"><use href="#i-plus"/></svg>
-        </button>
+        <input type="file" id="photoInput" multiple hidden accept="image/png,image/jpeg,image/webp,image/gif">
         <input type="file" id="fileInput" multiple hidden
-               accept=".txt,.md,.csv,.json,.py,.js,.ts,.html,.htm,.css,.xml,.yaml,.yml,.log,.pdf,.docx,image/png,image/jpeg,image/webp,image/gif">
+               accept=".txt,.md,.csv,.json,.cs,.csproj,.xaml,.axaml,.sql,.toml,.ini,.c,.h,.cpp,.java,.rs,.tsx,.jsx,.vue,.sln,.py,.js,.ts,.html,.htm,.css,.xml,.yaml,.yml,.log,.pdf,.docx,image/png,image/jpeg,image/webp,image/gif">
 
         <!-- 5. Стоп (скрыта по умолчанию) -->
         <button id="stopBtn" class="tool-btn" type="button" title="Остановить" aria-label="Остановить">
@@ -235,13 +252,80 @@
       </div>
     </div>
 
-    <div id="attachPreview" class="attachments"></div>
-    <div class="hint">Enter — отправить · Shift+Enter — перенос · Данные в браузере</div>
+
+    <div class="hint" id="routeHint"></div>
+    <div id="starters">
+      <button id="startPhoto"><svg class="icon"><use href="#i-photo"/></svg>Разобрать фото</button>
+      <button id="startFile"><svg class="icon"><use href="#i-file"/></svg>Изучить файл</button>
+      <button id="startProject"><svg class="icon"><use href="#i-folder"/></svg>Создать проект</button>
+    </div>
   </div>
 </main>
+
 <!-- ============================================================
-     МОДАЛКИ (без изменений)
+     МОДАЛКИ
      ============================================================ -->
+<dialog id="projectDialog" class="modal" aria-labelledby="projectTitle">
+  <form id="projectForm">
+    <h3 id="projectTitle">Новый проект</h3>
+    <label for="projectName">Название проекта</label>
+    <input type="text" id="projectName" maxlength="100" required placeholder="Например, СКАТ">
+    <div class="project-tabs">
+      <button type="button" id="notesTab" aria-pressed="true">Общие</button>
+      <button type="button" id="filesTab" aria-pressed="false">Файлы <span id="fileTotal"></span></button>
+    </div>
+    <section id="filePane" hidden>
+      <p class="project-help">Выберите папку с промптами и описаниями или добавьте файлы. После сохранения отмеченные тексты будут отправляться модели во всех чатах проекта.</p>
+      <div class="source-actions">
+        <button type="button" id="pickFolder"><svg class="icon"><use href="#i-folder"/></svg>Подключить папку</button>
+        <button type="button" id="pickDocs">+ Файлы</button>
+      </div>
+      <input id="folderInput" type="file" webkitdirectory multiple hidden>
+      <input id="docsInput" type="file" multiple accept=".md,.txt,.markdown,.prompt,.mdx,text/plain,text/markdown" hidden>
+      <div class="source-caption" id="sourceHint"></div>
+      <div id="folderBar" hidden>
+        <strong id="folderLabel"></strong>
+        <button type="button" id="syncFolder">Обновить</button>
+        <button type="button" id="unlinkFolder">Отключить</button>
+      </div>
+      <p id="fileStatus" role="status"></p>
+      <input type="search" id="sourceFilter" placeholder="Поиск по пути файла" aria-label="Поиск по пути файла" hidden>
+      <div id="fileRows"></div>
+      <details class="transfer">
+        <summary>Перенос между устройствами</summary>
+        <p class="project-help">Один JSON с общими записями, включая выключенные, и отмеченными файлами. Без переписки, ключей и доступа к папке.</p>
+        <div class="source-actions">
+          <button type="button" id="packProject">Скачать материалы</button>
+          <button type="button" id="unpackProject">Открыть JSON</button>
+        </div>
+        <input type="file" id="packInput" accept=".json,application/json" hidden>
+      </details>
+    </section>
+    <section id="notesPane">
+    <div class="notes-heading"><strong>Записи проекта</strong><button type="button" id="addNote">+ Запись</button></div>
+    <p class="project-help">Включённые записи отправляются модели с каждым запросом из этого проекта. Пустые записи пропускаются.</p>
+    <div id="notesList"></div>
+    </section>
+    <div id="notesStats"></div>
+    <div class="modal-actions">
+      <button type="button" id="removeProject" title="Удалить проект" aria-label="Удалить проект"><svg class="icon"><use href="#i-trash"/></svg></button>
+      <button type="button" id="cancelProject">Отмена</button>
+      <button class="primary" id="saveProject">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="moveDialog" class="modal" aria-labelledby="moveTitle">
+  <form id="moveForm">
+    <h3 id="moveTitle">Переместить в проект</h3>
+    <label for="moveTarget">Папка</label>
+    <select id="moveTarget"></select>
+    <p class="project-help">При следующей отправке чат будет использовать общие записи выбранного проекта. История сохранится.</p>
+    <div class="modal-actions">
+      <button type="button" id="cancelMove">Отмена</button>
+      <button class="primary">Переместить</button>
+    </div>
+  </form>
+</dialog>
 <div id="contextModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="contextModalTitle">
   <div class="modal">
     <h3 id="contextModalTitle">Контекст запроса</h3>
@@ -281,30 +365,127 @@
   </div>
 </div>
 
-<div id="settingsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-  <div class="modal">
-    <h3 id="settingsModalTitle">Настройки</h3>
-    <p>Ключ хранится только в этом браузере (localStorage).</p>
-    <label for="cfgPreset">Пресет</label>
-    <select id="cfgPreset">
-      <option value="">— выбрать —</option>
-      <option value="deepseek">DeepSeek</option>
-      <option value="ollama">Ollama (локально)</option>
+<dialog id="wallet" aria-labelledby="walletTitle">
+  <div class="panel-top">
+    <h3 id="walletTitle">Баланс DeepSeek</h3>
+    <button class="header-btn" type="button" aria-label="Закрыть" id="walletClose"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="wallet-body">
+    <strong id="walletAmount">—</strong>
+    <div id="walletStatus" role="status"></div>
+    <div id="walletRaw"></div>
+    <label for="currencySelect">Валюта отображения</label>
+    <select id="currencySelect">
+      <option value="auto">Как в API</option>
+      <option value="USD">USD · Доллар США</option>
+      <option value="JPY">JPY · Японская иена</option>
+      <option value="CNY">CNY · Китайский юань</option>
     </select>
-    <label for="cfgUrl">Base URL</label>
-    <input id="cfgUrl" placeholder="https://api.deepseek.com/v1">
-    <label for="cfgKey">API Key</label>
-    <input id="cfgKey" type="password" placeholder="sk-...">
-    <label for="cfgModels">Модели (через запятую)</label>
-    <input id="cfgModels" placeholder="deepseek-chat, deepseek-reasoner">
-    <label for="cfgPrices">Цены (за 1M токенов) — необязательно</label>
-    <input id="cfgPrices" placeholder="deepseek-chat:0.27:1.10, deepseek-reasoner:0.55:2.19">
+    <div id="fxNote"></div>
+    <div class="wallet-session">Расход за сеанс <b id="spentVal">—</b></div>
     <div class="modal-actions">
-      <button type="button" onclick="closeSettings()">Отмена</button>
-      <button type="button" class="primary" onclick="saveSettings()">Сохранить</button>
+      <button type="button" id="walletSettings">Подключение</button>
+      <button type="button" id="walletReload" class="primary">Обновить</button>
     </div>
   </div>
+</dialog>
+
+<div id="settingsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+  <form class="modal settings-panel" id="settingsForm" autocomplete="off">
+    <div class="panel-top">
+      <h3 id="settingsModalTitle">Настройки</h3>
+      <button class="header-btn" type="button" aria-label="Закрыть" onclick="closeSettings()"><svg class="icon icon-lg"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="setting-tabs">
+      <button type="button" data-tab="model">Модель</button>
+      <button type="button" data-tab="keys">Подключения</button>
+      <button type="button" data-tab="backup">При лимите</button>
+    </div>
+    <div class="setting-scroll">
+      <section data-page="model">
+        <label for="cfgPreset">Провайдер</label>
+        <select id="cfgPreset">
+          <option value="deepseek">DeepSeek API</option>
+          <option value="openrouter">OpenRouter Free</option>
+          <option value="ollama">Ollama · локально</option>
+        </select>
+        <div id="cloudModels" class="model-cards">
+          <button type="button" data-model="deepseek-flash"><b>DeepSeek Flash</b><span>Текст и изображения</span></button>
+          <button type="button" data-model="deepseek-v4-pro"><b>DeepSeek V4 Pro</b><span>Только текст</span></button>
+        </div>
+        <div id="freeModels" hidden>
+          <label for="cfgFreeModel">Бесплатная модель</label>
+          <select id="cfgFreeModel"></select>
+          <button type="button" class="quiet-action" id="discoverFree">Найти бесплатные DeepSeek</button>
+          <div class="setting-help" id="discoverInfo" role="status"></div>
+        </div>
+        <div id="localModels" hidden><label for="cfgLocal">Локальная модель</label><select id="cfgLocal"></select></div>
+        <div id="providerInfo" class="setting-help"></div>
+        <div id="generation">
+          <label for="cfgEffort">Глубина размышлений</label>
+          <select id="cfgEffort"><option value="off">Без размышлений</option><option value="low">Низкая</option><option value="high">Высокая</option><option value="max">Максимальная</option></select>
+          <div class="setting-help" id="effortHelp"></div>
+          
+        </div>
+        <label class="pref-check"><input id="cfgDefault" type="checkbox">Применять и в новых чатах</label>
+        <details id="moreGeneration"><summary>Параметры ответа</summary>
+        <div id="tempRow"><label for="cfgTemp">Температура</label><input id="cfgTemp" type="number" step="0.1" min="0" max="2"></div>
+        <div class="setting-pair">
+          <div><label for="cfgTokens">Лимит токенов ответа</label><input type="number" id="cfgTokens" min="1" max="384000" placeholder="По умолчанию"></div>
+          <div id="detailRow"><label for="cfgDetail">Детализация фото</label><select id="cfgDetail"><option value="auto">Авто</option><option value="low">Экономная</option><option value="original">Исходная</option></select></div>
+        </div>
+        <label class="pref-check"><input id="cfgReason" type="checkbox">Показывать и сохранять размышления модели</label>
+        <div class="setting-help">Если модель передаёт их отдельно, они будут доступны в свёрнутом блоке и попадут в экспорт.</div>
+        </details>
+      </section>
+      <section data-page="keys" hidden>
+        <div id="freeConnect">
+          <h4>OpenRouter Free</h4>
+          <label for="cfgFreeKey">Ключ OpenRouter</label>
+          <input type="password" id="cfgFreeKey" placeholder="sk-or-…" autocomplete="new-password">
+        </div>
+        <div id="dsConnect">
+          <h4 id="dsConnectTitle">DeepSeek API</h4>
+          <label for="cfgKey">Ключ DeepSeek</label>
+          <input id="cfgKey" type="password" placeholder="sk-…" autocomplete="new-password">
+          <div id="grantInfo" class="setting-help" hidden></div>
+          <button type="button" class="quiet-action" id="openWallet">Баланс и валюта</button>
+          <details id="dsAddress"><summary>Адрес API</summary>
+            <input id="cfgUrl" aria-label="Адрес DeepSeek" type="text" spellcheck="false">
+          </details>
+        </div>
+        <p id="keyHelp" class="setting-help">Ключи остаются в этом браузере. В экспорт они не входят.</p>
+        <div id="localConnect">
+          <h4>Ollama</h4>
+          <label for="cfgLocalUrl">Адрес сервера</label><input type="text" id="cfgLocalUrl">
+          <label for="cfgModels">Модели через запятую</label><input type="text" id="cfgModels" placeholder="llava:latest, llama3.2:latest">
+          <button id="loadModels" type="button" class="quiet-action">Загрузить с сервера</button>
+        </div>
+        <details id="pricePanel"><summary>Оценка стоимости</summary>
+          <p class="setting-help">Для DeepSeek по умолчанию используем пиковую ставку без скидок за кэш. Точное списание смотрите у провайдера.</p>
+          <label for="cfgPrices">USD за 1 млн токенов · модель:вход:выход</label>
+          <textarea rows="3" id="cfgPrices"></textarea>
+        </details>
+      </section>
+      <section data-page="backup" hidden>
+        <h4>Бесплатный запрос → платный API</h4>
+        <p class="setting-help">Правило действует для бесплатных моделей OpenRouter. При автовыборе может ответить любая подходящая модель.</p>
+        <label for="cfgFallback">Если OpenRouter вернул HTTP 429</label>
+        <select id="cfgFallback"><option value="off">Остановиться</option><option value="ask">Спросить перед оплатой</option><option value="auto">Автоматически отправить в DeepSeek</option></select>
+        <div id="backupFields" hidden>
+          <label for="cfgBackupModel">Резервная модель для текста</label>
+          <select id="cfgBackupModel"><option value="deepseek-flash">DeepSeek Flash</option><option value="deepseek-v4-pro">DeepSeek V4 Pro</option></select>
+          <p class="setting-help">В запросах с фото резервом всегда будет Flash. Уровень размышлений и лимит ответа берутся из параметров чата.</p>
+          <div class="fallback-notice">DeepSeek получит тот же запрос, включая историю, общие записи и вложения. Списание идёт с баланса API. Выбранное правило действует во всех чатах OpenRouter Free.</div>
+        </div>
+        <p class="setting-help">Каждый новый запрос снова начинается с бесплатной модели. При ошибке ключа, сбое сети или обрыве потока платного повтора нет.</p>
+      </section>
+    </div>
+    <div id="settingsError" role="alert" hidden></div>
+    <div class="modal-actions"><button type="button" onclick="closeSettings()">Отмена</button><button type="submit" class="primary">Сохранить</button></div>
+  </form>
 </div>
+
 
 <div id="deleteModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
   <div class="modal">
@@ -363,11 +544,15 @@
 <script src="./js/5-theme.js"></script>
 <script src="./js/6-models.js"></script>
 <script src="./js/7-chats-core.js"></script>
+<script src="./js/7a-sources.js"></script>
+<script src="./js/7b-projects.js"></script>
 <script src="./js/8-sidebar.js"></script>
 <script src="./js/9-messages.js"></script>
+<script src="./js/9b-navigation.js"></script>
 <script src="./js/10a-composer-context.js"></script>
 <script src="./js/10b-composer-files.js"></script>
 <script src="./js/10c-composer-ui.js"></script>
+<script src="./js/10f-provider.js"></script>
 <script src="./js/10d-composer-send.js"></script>
 <script src="./js/10e-composer-continue.js"></script>
 <script src="./js/11-modals.js"></script>

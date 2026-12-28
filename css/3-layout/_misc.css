@@ -1,5 +1,5 @@
 /* ============================================================
-   _misc.css — .empty-hint, .form-row, .ctx-stats-box
+   _misc.css — .form-row, .ctx-stats-box
    (бывшие UTILITIES из inline-стилей index.html)
    Вынесено из 3-layout.css. Стили не менялись.
    ============================================================ */
@@ -7,12 +7,6 @@
 /* ============================================================
    UTILITIES (перенесено из inline-стилей index.html)
    ============================================================ */
-.empty-hint{
-  font-size: 12px;
-  margin-top: var(--sp-2);
-  color: var(--text-mute);
-}
-
 .form-row{
   display: flex;
   align-items: center;

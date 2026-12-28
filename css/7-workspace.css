@@ -1,0 +1,111 @@
+/* Проекты */
+[hidden] {display:none!important}
+.projects-heading,.project-head,.notes-heading,.note summary,.note-fields>div {
+  display:flex;align-items:center;justify-content:space-between;gap:6px
+}
+.projects-heading {margin:4px 8px 3px 12px;color:var(--text-dim);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.projects-heading button,.project button:not(.ci-more),.project-create,#projectBadge,
+#rail button,#msgOutline button,#findBar button,.notes-heading button,.note button {
+  display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;
+  color:var(--text-dim);font:inherit;cursor:pointer;background:none;border:0;border-radius:8px;
+  padding:7px
+}
+.projects-heading button:hover,.project button:hover,.project-create:hover,#projectBadge:hover,
+#rail button:hover,#findBar button:hover,.note button:hover,.notes-heading button:hover,#msgOutline button:hover {
+  background:var(--bg-elev-2);color:var(--text)
+}
+.project,.project-create {font-size:13px;margin:2px 3px 6px}
+.project-create {width:calc(100% - 6px);justify-content:flex-start;padding:9px 12px;gap:10px}
+.project-head button:first-child {flex:1;color:var(--text);justify-content:flex-start}
+.project-head b,.note b,#projectBadge span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
+.project small,.note small {margin-left:auto;font-size:11px;color:var(--text-mute);white-space:nowrap}
+.project-head .icon:first-child,.note summary .icon {width:12px}
+.project-head [aria-expanded=false] .icon:first-child,.note:not([open]) summary .icon {transform:rotate(-90deg)}
+.project-head .icon:nth-child(2),#projectBadge .icon {color:var(--accent)}
+.project-children {border-left:1px solid var(--border-strong);margin-left:13px;padding-left:4px}
+.project-children .project-notes {width:100%;text-align:left;justify-content:flex-start;padding:8px 14px}
+.project-children .chat-item .ci-pin:not(:hover),.project-children .chat-item .ci-copy {display:none}
+.project-children .chat-item.pinned .ci-pin:not(:hover) {display:inline-flex}
+.chat-select-mode .chat-item :is(.ci-pin,.ci-copy,.ci-more){display:none!important}
+.header-center {flex-direction:column;gap:1px}
+#chatTitle {max-width:100%}
+#projectBadge {max-width:100%;padding:2px 6px;font-size:12px;gap:5px}
+#projectBadge small {background:var(--accent-15);color:var(--text);padding:1px 5px;border-radius:8px}
+dialog.modal {margin:auto;color:var(--text);width:min(590px,94vw);max-height:90dvh}
+dialog.modal::backdrop {background:var(--overlay);backdrop-filter:blur(2px)}
+#moveDialog {max-width:410px}
+.project-help,#notesStats {font-size:13px;color:var(--text-dim);line-height:1.55;margin:6px 0 14px}
+.notes-heading {margin-top:16px;font-size:14px}
+.notes-heading button {color:var(--text);background:var(--accent-15);font-size:13px;padding:7px 12px}
+.note {border:1px solid var(--border-strong);border-radius:11px;margin:8px 0;background:var(--bg)}
+.note summary {cursor:pointer;font-size:14px;padding:12px;list-style:none}
+.note summary::-webkit-details-marker {display:none}
+.note.included small {color:color-mix(in srgb,var(--success) 55%,var(--text))}
+.note-fields {padding:0 12px 6px}
+.note-fields textarea {resize:vertical;min-height:84px;line-height:1.55;margin:8px 0 2px}
+.note-fields label {margin:0;display:flex;align-items:center;gap:7px;cursor:pointer}
+.note-fields input[type=checkbox]{accent-color:var(--accent);margin:0}
+#removeProject {margin-right:auto;color:var(--danger)}
+#projectForm .modal-actions {position:sticky;bottom:-20px;padding:10px 0 3px;background:var(--bg-elev);margin:0}
+#notesStats {margin-bottom:4px}
+/* Поиск и навигация */
+#timeline {flex:1;min-height:0;display:flex;position:relative}
+#messages {min-width:0;overflow-anchor:none}
+#rail:not([hidden]) ~ #messages {padding-right:36px}
+#rail {position:absolute;right:9px;top:50%;transform:translateY(-50%);z-index:12;display:grid;justify-items:center;max-height:100%;overflow:auto;scrollbar-width:none}
+#rail button,#findBar button {width:32px;height:32px;font-size:12px;line-height:1}
+#rail button[disabled],#findBar button[disabled]{opacity:.35;cursor:default}
+#railTicks button {height:14px;padding:0}
+#railTicks button::before {content:"";height:3px;width:10px;border-radius:4px;background:var(--text-mute);opacity:.62}
+#railTicks button.user::before {width:16px}
+#railTicks button[aria-current]::before,#railTicks button:hover::before {background:var(--accent);opacity:1;width:22px}
+#rail #msgIndex {font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.up {transform:rotate(180deg)}
+#railTip,#msgOutline {position:absolute;right:48px;z-index:15;width:min(315px,78%);background:var(--bg-elev);border:1px solid var(--border-strong);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;box-shadow:var(--shadow)}
+#railTip {pointer-events:none}
+#msgOutline {max-height:86%;overflow:auto;top:50%;transform:translateY(-50%);padding:5px}
+#msgOutline button {text-align:left;display:block;width:100%;padding:9px}
+#msgOutline button.current {background:var(--accent-15);color:var(--text)}
+#findBar {display:flex;align-items:center;gap:4px;align-self:center;width:min(96%,660px);padding:5px 8px;margin:7px 0;border-radius:12px;border:1px solid var(--border-strong);background:var(--bg-elev)}
+#findInput {border:0;background:none;color:var(--text);font-size:15px;flex:1;min-width:0;padding:5px;outline:none}
+#findBar:focus-within {border-color:var(--accent)}
+#findCount {font-size:12px;color:var(--text-dim);font-variant-numeric:tabular-nums}
+.nav-current .bubble {outline:2px solid var(--accent-30);outline-offset:4px;border-radius:10px}
+::highlight(found) {color:#261903;background:#ffdc76}
+.msgs-more {display:block}
+.msg.user-msg .bubble {white-space:normal;overflow-wrap:anywhere}
+.msg.user-msg .bubble:not([data-has-expand])::after {display:none}
+.msg.user-msg .content :is(h1,h2,h3,h4,h5,h6) {color:inherit}
+.msg.user-msg .content pre code {background:transparent}
+.msg.user-msg .content blockquote {color:var(--text)}
+.msg .content {overflow-wrap:anywhere}
+.msg-status,.reply-error {font-size:13px;color:var(--text-dim)}
+.reply-error {color:var(--danger);overflow-wrap:anywhere}
+@media (max-width:700px){
+  #rail {right:2px}
+  #rail:not([hidden]) ~ #messages {padding-right:29px}
+  #railTicks button {height:18px}
+
+  #railTip {display:none}
+  #msgOutline {right:35px}
+  #findInput,.note-fields textarea {font-size:16px}
+  #header .header-right {gap:2px}
+  .header-btn {padding:6px}
+  #chatTitle {display:block}
+}
+@media(max-width:480px){
+  #railTicks {display:none}
+  #rail button {height:40px}
+  #rail {background:var(--bg-elev);border-radius:14px}
+  #balanceBox {padding:4px}
+  #projectForm .modal-actions button {padding:9px 12px}
+}
+@media(max-height:330px){#railTicks{display:none}}
+.to-project {display:none}
+.has-project .msg:not(.no-answer):not([data-status=streaming]) .to-project {
+  display:inline-flex;gap:6px;width:auto;padding:0 8px;border-radius:8px;font-size:12px
+}
+.msg.user-msg .content pre code {color:var(--text)}
+.msg.user-msg .content :is(th,td) {color:var(--text);background:var(--bg-elev)}
+#projectDialog {max-width:590px}
+@media(max-width:700px){#projectForm .modal-actions{bottom:-16px}}

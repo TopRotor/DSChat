@@ -2,17 +2,7 @@
 // sw.js — Service Worker для ChatD (PWA)
 // ============================================================
 
-const APP_VERSION = 'v1.0';
-
-// Метка времени сборки
-const d = new Date();
-const timeStamp = d.getFullYear() + '.' +
-  String(d.getMonth() + 1).padStart(2, '0') + '.' +
-  String(d.getDate()).padStart(2, '0') + '_' +
-  String(d.getHours()).padStart(2, '0') + '-' +
-  String(d.getMinutes()).padStart(2, '0');
-
-const CACHE_NAME = `chatd-${APP_VERSION}-${timeStamp}`;
+const CACHE_NAME = 'chatd-v1.9.0-dev';
 
 const CORE_ASSETS = [
   './',
@@ -27,17 +17,17 @@ const CORE_ASSETS = [
   './css/3-layout/_sidebar.css',
   './css/3-layout/_header.css',
   './css/3-layout/_composer.css',
-  './css/3-layout/_main.css',
   './css/3-layout/_misc.css',
   './css/4-messages/_msg-base.css',
   './css/4-messages/_msg-actions.css',
   './css/4-messages/_markdown.css',
   './css/4-messages/_attachments.css',
-  './css/5-components/_aliases.css',
   './css/5-components/_chat-item.css',
   './css/5-components/_chat-section.css',
   './css/5-components/_header-chips.css',
-  "./css/5-components/_composer-chips.css",
+  './css/7-workspace.css',
+  './css/8-studio.css',
+  './css/9-sources.css',
   './css/5-components/_menu.css',
   './css/5-components/_modal.css',
   './css/5-components/_overlay.css',
@@ -50,11 +40,15 @@ const CORE_ASSETS = [
   './js/5-theme.js',
   './js/6-models.js',
   './js/7-chats-core.js',
+  './js/7a-sources.js',
+  './js/7b-projects.js',
   './js/8-sidebar.js',
   './js/9-messages.js',
+  './js/9b-navigation.js',
   './js/10a-composer-context.js',
   './js/10b-composer-files.js',
   './js/10c-composer-ui.js',
+  './js/10f-provider.js',
   './js/10d-composer-send.js',
   './js/10e-composer-continue.js',
   './js/11-modals.js',
@@ -73,6 +67,7 @@ const CORE_ASSETS = [
   // Без них приложение не рендерит markdown/код и не читает PDF/DOCX,
   // поэтому кэшируем их при установке — иначе первый офлайн-запуск «пустой».
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css',
@@ -105,7 +100,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys
-        .filter((key) => key !== CACHE_NAME)
+        .filter((key) => key.startsWith('chatd-') && key !== CACHE_NAME)
         .map((key) => caches.delete(key))
       );
     }).then(() => self.clients.claim())
@@ -178,6 +173,7 @@ self.addEventListener('fetch', (event) => {
 
   // 1. API не кэшируем никогда (DeepSeek и Ollama)
   if (
+    url.hostname==='api.frankfurter.dev' ||
     url.pathname.includes('/chat/completions') ||
     url.pathname.includes('/user/balance') ||
     url.pathname.includes('/models') ||
@@ -203,9 +199,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Код приложения: отдаём из кэша и обновляем в фоне
+  // 4. Локальные модули загружаем той же стратегией, что и HTML.
   if (isAsset) {
-    event.respondWith(staleWhileRevalidate(req));
+    event.respondWith(url.origin===self.location.origin ? networkFirst(req) : staleWhileRevalidate(req));
     return;
   }
 

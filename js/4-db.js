@@ -57,16 +57,6 @@ async function dbDeleteChat(id){
   });
 }
 
-async function dbClearChats(){
-  const db = await openDb();
-  return new Promise((res, rej) => {
-    const tx = db.transaction(STORE_CHATS, 'readwrite');
-    tx.objectStore(STORE_CHATS).clear();
-    tx.oncomplete = () => res();
-    tx.onerror = () => rej(tx.error);
-  });
-}
-
 /* ----- meta ----- */
 async function dbGetMeta(key, fallback){
   const db = await openDb();
@@ -95,4 +85,22 @@ async function requestPersistent(){
       if(!ok) await navigator.storage.persist();
     }
   } catch(_){}
+}
+// При полном восстановлении старые данные удаляются только при успешном
+// завершении всей транзакции. Ключи и остальные параметры meta не затрагиваются.
+async function dbWriteWorkspace(chats,projects,activeId,clear=false){
+  const db=await openDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction([STORE_CHATS,STORE_META],'readwrite');
+    tx.oncomplete=resolve;
+    tx.onabort=()=>reject(tx.error || new Error('Сохранение отменено'));
+    try {
+      const store=tx.objectStore(STORE_CHATS);
+      if(clear) store.clear();
+      for(const chat of chats) store.put(chat);
+      const meta=tx.objectStore(STORE_META);
+      meta.put({key:'projects',value:projects});
+      meta.put({key:'activeId',value:activeId || ''});
+    } catch(err){ tx.abort(); reject(err); }
+  });
 }

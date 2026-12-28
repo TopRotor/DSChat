@@ -2,31 +2,7 @@
 // 14. INIT
 // ============================================================
 
-// Миграция моделей: если модель чата неизвестна — сброс на дефолтную.
-// Известные модели (в т.ч. с :latest или префиксом провайдера) НЕ трогаем.
-async function migrateModels(){
-  if(typeof state === 'undefined' || !Array.isArray(state.chats)) return;
-  const def = (typeof findModel === 'function') ? findModel(DEFAULT_MODEL_ID) : null;
-  const defProvider = (def && def.provider) || 'deepseek';
-  let changed = 0;
-  for(const c of state.chats){
-    if(!c) continue;
-    const known = (typeof findModel === 'function') ? findModel(c.model) : null;
-    if(!known){
-      c.model = DEFAULT_MODEL_ID;
-      c.provider = defProvider;
-      if(typeof dbPutChat === 'function'){
-        try { await dbPutChat(c); } catch(e){ console.warn('[migrateModels] dbPutChat err', e); }
-      }
-      changed++;
-    }
-  }
-  if(changed){
-    console.log('[migrateModels] сброшено на', DEFAULT_MODEL_ID + ':', changed, 'чат(ов)');
-    if(typeof saveState === 'function'){ try { saveState(); } catch(_){} }
-  }
-}
-
+// Сохраняем неизвестные модели у импортированных чатов до явного выбора.
 function init(){
   if(typeof initTheme === 'function') initTheme();
 
@@ -36,17 +12,13 @@ function init(){
     try {
       if(typeof requestPersistent === 'function') await requestPersistent();
 
-            try { if(typeof migrateFromLocalStorage === 'function') await migrateFromLocalStorage(); } catch(_) {}
+      try { if(typeof migrateFromLocalStorage === 'function') await migrateFromLocalStorage(); } catch(_) {}
 
+      try { await loadApiKey(); }
+      catch { toast('Не удалось прочитать настройки подключения.','warn'); }
+      registerFreeModels(CONFIG.freeCatalog);
+      registerOllamaModels(CONFIG.ollamaKnown);
       await loadState();
-      try { await migrateModels(); } catch(e){ console.warn('[migrateModels] skipped:', e && e.message || e); }
-      await loadApiKey();
-
-      const active = (typeof getActiveChat === 'function')
-        ? getActiveChat()
-        : state.chats.find(c => c.id === state.activeId);
-      if(typeof initModels === 'function') initModels(active ? active.model : null);
-
       if(typeof renderChatList === 'function') renderChatList();
       if(typeof renderMessages === 'function') renderMessages();
       if(typeof updateHeader === 'function') updateHeader();
@@ -54,7 +26,7 @@ function init(){
       if(typeof updateContextBtn === 'function') updateContextBtn();
 
       if(typeof renderBalanceBox === 'function') renderBalanceBox();
-      if(CONFIG.apiKey && typeof refreshBalance === 'function') refreshBalance();
+
 
       initHandlers();
     } catch(e){
@@ -82,13 +54,8 @@ function applySidebarState(open){
 }
 
 function initHandlers(){
-  const bb = document.getElementById('balanceBox');
-  if(bb && typeof refreshBalance === 'function'){
-    bb.onclick = () => {
-      if(typeof lastBalanceRefresh !== 'undefined') lastBalanceRefresh = 0;
-      refreshBalance();
-    };
-  }
+  bindBalance();
+  window.matchMedia('(max-width: 380px)').addEventListener('change',()=>refreshControls());
 
   if(scrollBtnEl){
     scrollBtnEl.onclick = function(){
@@ -112,7 +79,8 @@ function initHandlers(){
 
   const newChatBtn = $('newChat');
   if(newChatBtn) newChatBtn.onclick = function(){
-    if(!isStreaming && typeof createChat === 'function') createChat();
+    localStorage.removeItem('cs.local');
+    createChat();
     if(window.innerWidth <= 700) applySidebarState(false);
   };
 
@@ -125,25 +93,6 @@ if(settingsBtn && typeof openSettings === 'function') settingsBtn.onclick = open
 
   const ctxBtn = document.getElementById('contextBtn');
   if(ctxBtn) ctxBtn.onclick = (typeof openContext === 'function') ? openContext : null;
-
-  const ctxModeSel = document.getElementById('ctxMode');
-  if(ctxModeSel){
-    ctxModeSel.onchange = () => {
-      const custom = ctxModeSel.value === 'custom';
-      const customBlock = document.getElementById('ctxCustom');
-      if(customBlock) customBlock.style.display = custom ? 'block' : 'none';
-      const chat = (typeof getActiveChat === 'function')
-        ? getActiveChat()
-        : state.chats.find(c => c.id === state.activeId);
-      if(chat && typeof updateCtxStats === 'function'){
-        const oldCtx = chat.context || {};
-        const savedMode = oldCtx.mode;
-        chat.context = Object.assign({}, oldCtx, { mode: ctxModeSel.value });
-        updateCtxStats(chat);
-        chat.context.mode = savedMode;
-      }
-    };
-  }
 
   if(typeof updateStorageStatus === 'function') updateStorageStatus();
 
@@ -158,12 +107,16 @@ if(settingsBtn && typeof openSettings === 'function') settingsBtn.onclick = open
           '💾 Хранилище (IndexedDB)\n\n' +
           'Чатов: ' + chats.length + '\n' +
           'Сообщений: ' + totalMsgs + '\n\n' +
-          'Очистить ВСЁ хранилище? (необратимо)\n\n' +
+          'Удалить все чаты, проекты и общие записи? Ключи и настройки останутся.\n\n' +
           'ОК — очистить\n' +
           'Отмена — закрыть'
         );
         if(confirmClear){
-          if(typeof dbClearChats === 'function') await dbClearChats();
+          if(isStreaming) stopStreaming();
+          await dbWriteWorkspace([],[],null,true);
+          chatDrafts.clear(); composerId=null;
+          if(selectMode) toggleSelectMode(false);
+          state.projects = [];
           state.chats = [];
           state.activeId = null;
           if(typeof createChat === 'function') createChat(false);
@@ -211,12 +164,13 @@ if(settingsBtn && typeof openSettings === 'function') settingsBtn.onclick = open
     };
   }
 
-  if($modelSelect) $modelSelect.onchange = function(){
-    const chat = (typeof getActiveChat === 'function')
-      ? getActiveChat()
-      : state.chats.find(c => c.id === state.activeId);
-    if(chat){ chat.model = $modelSelect.value; saveState(); }
+  $modelSelect.onchange=()=>selectChatModel($modelSelect.value);
+  $('effortSelect').onchange=()=>{
+    getActiveChat().effort=$('effortSelect').value;
+    saveState(); refreshControls();
   };
+  $('startFile').onclick=()=>$('fileInput').click();
+  $('startPhoto').onclick=()=>$('photoInput').click();
 
   if($inp) $inp.addEventListener('input', function(){
     $inp.style.height = 'auto';
@@ -236,6 +190,7 @@ if(settingsBtn && typeof openSettings === 'function') settingsBtn.onclick = open
     const items = Array.from(e.clipboardData?.items || []);
     const imageItems = items.filter(it => it.type.startsWith('image/'));
     if(imageItems.length){
+      e.preventDefault();
       const files = imageItems.map(it => it.getAsFile()).filter(Boolean);
       if(files.length && typeof handleFiles === 'function') handleFiles(files);
     }
@@ -246,8 +201,7 @@ if(settingsBtn && typeof openSettings === 'function') settingsBtn.onclick = open
   const attachBtn = $('attachBtn');
   if(attachBtn) attachBtn.onclick = function(){ const fi = $('fileInput'); if(fi) fi.click(); };
 
-  const fileInput = $('fileInput');
-  if(fileInput) fileInput.onchange = function(e){
+  for(const fileInput of [$('fileInput'),$('photoInput')]) fileInput.onchange = function(e){
     if(e.target.files.length && typeof handleFiles === 'function') handleFiles(e.target.files);
     e.target.value = '';
   };
@@ -258,43 +212,7 @@ if(settingsBtn && typeof openSettings === 'function') settingsBtn.onclick = open
     if(e.dataTransfer.files.length && typeof handleFiles === 'function') handleFiles(e.dataTransfer.files);
   });
 
-  const cfgPreset = $('cfgPreset');
-  if(cfgPreset) cfgPreset.onchange = async function(){
-    const p = PRESETS[cfgPreset.value];
-    if(!p) return;
-    const cfgUrl = $('cfgUrl'); if(cfgUrl) cfgUrl.value = p.url;
-    const cfgModels = $('cfgModels');
-
-    // Ключ: скрыть/показать строку с полем API-ключа
-    const keyEl = $('cfgKey');
-    const keyLabel = document.querySelector('label[for="cfgKey"]');
-    const needsKey = (p.needsKey !== false);
-    if(keyEl){
-      keyEl.style.display = needsKey ? '' : 'none';
-      if(!needsKey) keyEl.value = '';
-    }
-    if(keyLabel) keyLabel.style.display = needsKey ? '' : 'none';
-
-    // Модели: динамика через fetchModels для dynamicModels-пресетов
-    if(cfgModels && p.dynamicModels){
-      if(typeof fetchModels === 'function'){
-        cfgModels.value = 'Загрузка моделей…';
-        cfgModels.disabled = true;
-        const list = await fetchModels(p.url, '');
-        cfgModels.disabled = false;
-        if(list && list.length){
-          cfgModels.value = list.map(m => m.id).join(', ');
-        } else {
-          cfgModels.value = '';
-          if(typeof toast === 'function') toast('Не удалось получить список моделей (проверьте, запущен ли Ollama)', 'error');
-          else alert('Не удалось получить список моделей (проверьте, запущен ли Ollama)');
-        }
-      }
-    } else if(cfgModels){
-      cfgModels.disabled = false;
-      cfgModels.value = (p.models || []).join(', ');
-    }
-  };
+  bindSettings();
 
   ['settingsModal','deleteModal','previewModal','imgModal','contextModal'].forEach(function(id){
     const el = $(id);
@@ -362,6 +280,7 @@ if(settingsBtn && typeof openSettings === 'function') settingsBtn.onclick = open
   });
 
   window.addEventListener('resize', function(){
+    if(window.innerWidth<=700 && !document.body.classList.contains('sidebar-open')) $sidebar.classList.add('hidden');
     if(window.innerWidth > 700){
       document.body.classList.remove('sidebar-open');
       if($sidebar) $sidebar.classList.remove('hidden');

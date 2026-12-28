@@ -1,7 +1,7 @@
 // ============================================================
 // 9. СООБЩЕНИЯ
 // Зависит от: 2-state.js (state, autoScroll, $messages, scrollBtnEl)
-//             3-markdown.js (renderMarkdownSafe, escapeHtml, lazyHighlightAllIn)
+//             3-markdown.js (renderMarkdownSafe, renderMarkdownUserSafe, escapeHtml, lazyHighlightAllIn)
 //             11-modals.js (openImg, openPreview)
 //             12-payments.js (appendMsgMeta, updateContextBtn)
 // ============================================================
@@ -10,12 +10,11 @@ const MESSAGES_PER_PAGE = 30;
 // --- Логика сворачивания длинных сообщений ---
 function initExpandButtons() {
   document.querySelectorAll('.msg.user-msg .bubble').forEach(bubble => {
-    // Если кнопка уже создана или сообщение короткое — пропускаем
     if (bubble.dataset.hasExpand) return;
     if (bubble.scrollHeight <= 300) return;
 
     bubble.dataset.hasExpand = 'true';
-    
+
     const btn = document.createElement('button');
     btn.className = 'expand-btn';
     btn.textContent = 'Показать полностью';
@@ -24,99 +23,59 @@ function initExpandButtons() {
       const isExpanded = bubble.classList.toggle('expanded');
       btn.textContent = isExpanded ? 'Свернуть' : 'Показать полностью';
     };
-    
-    // Вставляем кнопку в .msg-body сразу после пузыря
+
     bubble.parentNode.insertBefore(btn, bubble.nextSibling);
   });
 }
 // ----------------------------------------------
 
 function renderEmptyState(){
-  $messages.innerHTML =
-    '<div class="empty-state">' +
-      '<h2>Чем помочь?</h2>' +
-      '<div>Выбери модель сверху и напиши сообщение</div>' +
-      '<div class="empty-hint">Если моделей нет — открой настройки и вставь API-ключ</div>' +
-    '</div>';
+  $messages.innerHTML=`<div class="empty-state">
+    <div class="hello"><img src="icons/icon-192.png" width="48" height="48" alt="DSChat"><h2>Чем помочь?</h2></div>
+    <p id="emptySub"></p>
+  </div>`;
   updateScrollBtn();
 }
 
 function renderMessages(){
-  const chat = state.chats.find(c => c.id === state.activeId);
-  if(!chat || !chat.messages.length){ renderEmptyState(); return; }
-
-  const total = chat.messages.length;
-  const startFrom = Math.max(0, total - MESSAGES_PER_PAGE);
-  const toRender  = chat.messages.slice(startFrom);
-  const skipped   = startFrom;
-
-  const frag = document.createDocumentFragment();
-
-  if(skipped > 0){
-    const divider = document.createElement('div');
-    divider.className = 'msgs-more';
-    divider.textContent = '↑ Показать ещё';
-    divider.onclick = () => {
-      renderMessagesPaged(MESSAGES_PER_PAGE);
-    };
-    frag.appendChild(divider);
-  }
-
-  toRender.forEach((m, i) => {
-    const realIdx = startFrom + i;
-    appendMessageElToFrag(frag, m.role, m.content, m.files, m.fileContents, m, realIdx);
-  });
-
-  $messages.innerHTML = '';
-  $messages.appendChild(frag);
-
+  syncComposer();
+  const chat = getActiveChat();
+  $messages.replaceChildren();
   autoScroll = true;
-  scrollToBottomStable(true);
+  if(!chat?.messages.length) renderEmptyState();
+  else {
+    prependMessages(Math.max(0, chat.messages.length - MESSAGES_PER_PAGE));
+    scrollToBottomStable();
+  }
+  Navigation.reset();
   updateScrollBtn();
-  lazyHighlightAllIn($messages);
-  
-  // --- Инициализируем кнопки для истории чата ---
-  initExpandButtons(); 
 }
 
-function renderMessagesPaged(extra){
-  const chat = state.chats.find(c => c.id === state.activeId);
-  if(!chat) return;
-  const total = chat.messages.length;
-  const startFrom = Math.max(0, total - MESSAGES_PER_PAGE - extra);
-  const toRender  = chat.messages.slice(startFrom);
-  const skipped   = startFrom;
-
+// Добавляем только недостающие сообщения, сохраняя DOM текущего ответа.
+function prependMessages(start){
+  const chat = getActiveChat();
+  const first = $messages.querySelector('.msg');
+  const end = first ? Number(first.dataset.idx) : chat.messages.length;
+  if(start >= end) return;
   const frag = document.createDocumentFragment();
-
-  if(skipped > 0){
-    const divider = document.createElement('div');
-    divider.className = 'msgs-more';
-    divider.textContent = '↑ Показать ещё';
-    divider.onclick = () => {
-      renderMessagesPaged(extra + MESSAGES_PER_PAGE);
+  $messages.querySelector('.msgs-more')?.remove();
+  if(start > 0){
+    const more = el('button', 'msgs-more', '↑ Показать ещё');
+    more.onclick = () => {
+      autoScroll = false;
+      const anchor = $messages.querySelector('.msg');
+      const top = anchor.getBoundingClientRect().top;
+      prependMessages(Math.max(0,start - MESSAGES_PER_PAGE));
+      $messages.scrollTop += anchor.getBoundingClientRect().top - top;
+      updateScrollBtn();
     };
-    frag.appendChild(divider);
+    frag.append(more);
   }
-
-  toRender.forEach((m, i) => {
-    const realIdx = startFrom + i;
-    appendMessageElToFrag(frag, m.role, m.content, m.files, m.fileContents, m, realIdx);
-  });
-
-  const prevScrollHeight = $messages.scrollHeight;
-
-  $messages.innerHTML = '';
-  $messages.appendChild(frag);
-  lazyHighlightAllIn($messages);
-
-  requestAnimationFrame(() => {
-    const newH = $messages.scrollHeight;
-    $messages.scrollTop = newH - prevScrollHeight;
-  });
-  updateScrollBtn();
-  
-  // --- Инициализируем кнопки для подгруженных старых сообщений ---
+  for(let i=start; i<end; ++i){
+    const m = chat.messages[i];
+    appendMessageElToFrag(frag, m.role, m.content, m.files, m.fileContents, m, i);
+  }
+  $messages.prepend(frag);
   initExpandButtons();
 }
 
@@ -128,11 +87,13 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
   const msgEl = document.createElement('div');
   msgEl.className = 'msg ' + (role === 'user' ? 'user-msg' : 'ai-msg');
   if(msg && msg.status) msgEl.dataset.status = msg.status;
+  if(role==='assistant' && !text) msgEl.classList.add('no-answer');
   if(typeof idx === 'number') msgEl.dataset.idx = idx;
 
   const avatar = document.createElement('div');
   avatar.className = 'avatar ' + (role === 'user' ? 'user' : 'ai');
-  avatar.textContent = role === 'user' ? 'Вы' : 'AI';
+  if(role==='user') avatar.textContent='Вы';
+  else avatar.innerHTML='<img src="icons/icon-28.png" width="28" height="28" alt="DSChat">';
 
   const body = document.createElement('div');
   body.className = 'msg-body';
@@ -140,38 +101,73 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
   const bubble = document.createElement('div');
   bubble.className = 'bubble';
 
-  // 1) вложения — ДО контента, в общей обёртке .msg-files
+  // 1) вложения — ДО контента, все как аккуратные файлы-чипы
   if(files && files.length && role !== 'assistant'){
     const filesBox = document.createElement('div');
     filesBox.className = 'msg-files';
+
     files.forEach(f => {
       const isImage = f.mime && f.mime.startsWith('image/');
+
       if(isImage && f.dataUrl){
-        const wrapImg = document.createElement('div');
-        wrapImg.className = 'attach-sent';
-        const img = document.createElement('img');
-        img.src = f.dataUrl;
-        img.alt = f.name || '';
-        img.loading = 'lazy';
-        img.onclick = () => openImg(f.dataUrl);
-        wrapImg.appendChild(img);
-        filesBox.appendChild(wrapImg);
-      } else if(f.text && fileContents){
-        const det = document.createElement('details');
+        // Фото — как файл-чип, клик открывает превью
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'file-chip file-chip-img';
+        chip.title = f.name || 'Изображение';
+        chip.innerHTML =
+          '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<rect x="3" y="3" width="18" height="18" rx="2"/>' +
+            '<circle cx="8.5" cy="8.5" r="1.5"/>' +
+            '<path d="M21 15l-5-5L5 21"/>' +
+          '</svg>' +
+          '<span class="file-chip-name"></span>';
+        chip.querySelector('.file-chip-name').textContent = f.name || 'image';
+        const img=new Image();
+        img.src=f.dataUrl; img.alt=''; img.loading='lazy';
+        chip.querySelector('svg').replaceWith(img);
+        chip.onclick = () => openImg(f.dataUrl);
+        filesBox.appendChild(chip);
+
+      } else if(f.text){
+        // Текстовый файл — тот же чип + раскрытие по клику
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'file-chip file-chip-text';
+        chip.title = f.name || 'Файл';
+        chip.innerHTML =
+          '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' +
+            '<polyline points="14 2 14 8 20 8"/>' +
+          '</svg>' +
+          '<span class="file-chip-name"></span>';
+        chip.querySelector('.file-chip-name').textContent = f.name || 'файл';
+
+        // Раскрытие содержимого под чипом
+        const det = document.createElement('div');
         det.className = 'file-block';
-        const sum = document.createElement('summary');
-        sum.textContent = `📄 ${f.name || 'файл'}`;
-        det.appendChild(sum);
+        det.style.display = 'none';
         const pre = document.createElement('pre');
-        pre.textContent = fileContents;
+        pre.textContent = f.text;
         det.appendChild(pre);
+
+        chip.onclick = () => {
+          const open = det.style.display !== 'none';
+          det.style.display = open ? 'none' : 'block';
+          chip.classList.toggle('open', !open);
+          initExpandButtons();
+          if(!open && !bubble.classList.contains('expanded')) bubble.parentNode.querySelector('.expand-btn')?.click();
+        };
+
+        filesBox.appendChild(chip);
         filesBox.appendChild(det);
       }
     });
+
     if(filesBox.children.length) bubble.appendChild(filesBox);
   }
 
-   // 2) контент
+  // 2) контент
   const contentEl = document.createElement('div');
   contentEl.className = 'content';
   if(text){
@@ -186,12 +182,13 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
   bubble.appendChild(contentEl);
 
   if(role === 'assistant' && msg){
+    showReasoning(bubble,msg);
     appendMsgMeta(bubble, msg);
   }
 
   body.appendChild(bubble);
 
-  // ← NEW: строка действий под сообщением (стиль DeepSeek)
+  // строка действий под сообщением (стиль DeepSeek)
   const actions = document.createElement('div');
   actions.className = 'msg-actions';
   actions.innerHTML = `
@@ -201,8 +198,12 @@ function buildMessageEl(role, text, files, fileContents, msg, idx){
         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
       </svg>
     </button>`;
+  const share=el('button','msg-act to-project','<svg class="icon"><use href="#i-folder"/></svg> В общие');
+  share.type='button';
+  share.title='Сохранить текст в общих записях проекта';
+  share.onclick=()=>Projects.fromMessage(idx);
+  if(text || role==='assistant') actions.append(share);
   body.appendChild(actions);
-  // ← /NEW
 
   if(role === 'user'){
     msgEl.appendChild(body);
@@ -223,13 +224,15 @@ function appendMessageElToFrag(frag, role, text, files, fileContents, msg, idx){
 }
 
 function appendMessageEl(role, text, files, fileContents, scroll){
-  const { wrap, msgEl, bubble, contentEl } = buildMessageEl(role, text, files, fileContents, null, null);
+  $messages.querySelector('.empty-state')?.remove();
+  const idx = getActiveChat().messages.length-1;
+  const { wrap, msgEl, bubble, contentEl } = buildMessageEl(role, text, files, fileContents, null, idx);
   $messages.appendChild(wrap);
+  Navigation.refresh();
 
   if(text) lazyHighlightAllIn(contentEl);
   if(scroll) scrollToBottomStable();
-  
-  // --- Проверяем, не нужно ли добавить кнопку для только что отправленного сообщения ---
+
   initExpandButtons();
 
   return { msgEl, bubble, contentEl };
@@ -250,11 +253,6 @@ function isNearBottom(threshold){
   return dist < (threshold || 80);
 }
 
-function scrollToBottom(force){
-  if(force){ scrollToBottomStable(); return; }
-  if(autoScroll){ scrollToBottomStable(); }
-}
-
 // Единственный слушатель скролла #messages
 let isProgrammaticScroll = false;
 
@@ -265,6 +263,7 @@ if($messages){
     const cur = $messages.scrollTop;
 
     // Первое scroll-событие после программного скролла — пропускаем и снимаем флаг
+    updateScrollBtn();
     if(isProgrammaticScroll){
       isProgrammaticScroll = false;
       _lastScrollTop = cur;
@@ -282,17 +281,12 @@ if($messages){
   }, { passive: true });
 }
 
-if(scrollBtnEl){
-  scrollBtnEl.addEventListener('click', () => {
-    autoScroll = true;
-    scrollToBottomStable();
-  });
-}
-
 // ============================================================
 // Обновление заголовка чата и бейджа контекста
 // ============================================================
 function updateHeader(){
+  Projects.badge();
+  initModels(getActiveChat()?.model);
   const chat = getActiveChat();
   const titleEl = document.getElementById('chatTitle');
 
@@ -300,18 +294,7 @@ function updateHeader(){
     titleEl.textContent = chat ? (chat.title || 'Новый чат') : 'Новый чат';
   }
 
-  const badge = document.getElementById('ctxBadge');
-  if(badge && chat){
-    const mode = chat.context?.mode || 'normal';
-    const map = {
-      min: '1',
-      normal: '6',
-      coder: '10',
-      full: '∞',
-      custom: chat.context?.depth || '?'
-    };
-    badge.textContent = map[mode] || '∞';
-  }
+  updateContextBtn();
 }
 
 // ============================================================
@@ -396,7 +379,7 @@ function scrollToBottomStable(force){
   if(_scrollRafPending) return;
   _scrollRafPending = true;
 
-  isProgrammaticScroll = true;
+
 
   requestAnimationFrame(() => {
     _scrollRafPending = false;
@@ -404,6 +387,8 @@ function scrollToBottomStable(force){
       isProgrammaticScroll = false;
       return;
     }
+    isProgrammaticScroll = !isNearBottom(1);
     el.scrollTop = el.scrollHeight;
+    updateScrollBtn();
   });
 }
